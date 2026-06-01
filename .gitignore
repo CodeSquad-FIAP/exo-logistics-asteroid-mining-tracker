@@ -1,0 +1,17 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.sln.docstates
+.vs/
+*.nupkg
+packages/
+*.log
+*.trx
+TestResults/
+[Dd]ebug/
+[Rr]elease/
+x64/
+[Bb]uild/
+*.DotSettings.user

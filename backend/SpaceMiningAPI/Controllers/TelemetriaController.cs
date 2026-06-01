@@ -22,6 +22,9 @@ public class TelemetriaController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] SensorPayloadDto dto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         try
         {
             await _telemetriaService.ProcessarLeituraAsync(dto);

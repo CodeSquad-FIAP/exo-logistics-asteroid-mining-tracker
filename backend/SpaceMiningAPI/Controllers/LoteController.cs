@@ -45,6 +45,9 @@ public class LoteController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<LoteResponseDto>> Create([FromBody] LoteRequestDto dto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         try
         {
             var lote = await _loteService.CreateAsync(dto);
@@ -62,6 +65,9 @@ public class LoteController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<LoteResponseDto>> Update(int id, [FromBody] LoteUpdateDto dto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         try
         {
             var lote = await _loteService.UpdateAsync(id, dto);
