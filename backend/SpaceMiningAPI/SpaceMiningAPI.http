@@ -1,0 +1,6 @@
+@SpaceMiningAPI_HostAddress = http://localhost:5198
+
+GET {{SpaceMiningAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
