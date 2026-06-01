@@ -21,6 +21,11 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponseDto>> Register([FromBody] AuthRegisterDto dto)
     {
+        // VULNERÁVEL — NÃO FAZER:
+        // string sql = "SELECT * FROM INVESTIDOR WHERE EMAIL = '" + email + "'";
+        // CORRETO — Usar sempre:
+        // var investidor = await _context.Investidores.FirstOrDefaultAsync(i => i.Email == email);
+
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
@@ -37,10 +42,16 @@ public class AuthController : ControllerBase
 
     /// <summary>
     /// Autentica um investidor. Retorna 401 com mensagem genérica se inválido.
+    /// Hash com BCrypt custo 12 — verificado em AuthService.LoginAsync().
     /// </summary>
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] AuthLoginDto dto)
     {
+        // VULNERÁVEL — NÃO FAZER:
+        // SELECT * FROM INVESTIDOR WHERE EMAIL = '" + email + "' AND SENHA = '" + senha + "'
+        // CORRETO:
+        // Buscar por email com EF Core (parameterized query), verificar hash com BCrypt
+
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
