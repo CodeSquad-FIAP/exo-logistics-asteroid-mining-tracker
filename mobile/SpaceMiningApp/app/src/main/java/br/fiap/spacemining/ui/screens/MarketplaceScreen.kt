@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.RocketLaunchLaunch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -31,7 +31,7 @@ fun MarketplaceScreen(navController: NavController,
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("MERCADO ESPACIAL", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
-            navigationIcon = { Icon(Icons.Default.Rocket, "Foguete",
+            navigationIcon = { Icon(Icons.Filled.RocketLaunch, "Foguete",
                 modifier = Modifier.padding(start = 12.dp), tint = accentCyan) },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = primaryDark, titleContentColor = textPrimary)
