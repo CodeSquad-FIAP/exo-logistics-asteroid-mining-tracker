@@ -31,7 +31,7 @@ fun MarketplaceScreen(navController: NavController,
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("MERCADO ESPACIAL", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
-            navigationIcon = { Icon(Icons.Default.RocketLaunch, "Foguete",
+            navigationIcon = { Icon(Icons.Default.Rocket, "Foguete",
                 modifier = Modifier.padding(start = 12.dp), tint = accentCyan) },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = primaryDark, titleContentColor = textPrimary)

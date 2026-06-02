@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import br.fiap.spacemining.data.api.AuthRepository
 import br.fiap.spacemining.ui.theme.*
+import androidx.compose.runtime.Composable
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -133,6 +134,7 @@ fun SignUpScreen(navController: NavController) {
     }
 }
 
+@Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = accentCyan, unfocusedBorderColor = glassBorder,
     focusedLabelColor = accentCyan, unfocusedLabelColor = textSecondary,

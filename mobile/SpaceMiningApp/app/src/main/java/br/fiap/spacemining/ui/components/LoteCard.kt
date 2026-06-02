@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,7 @@ fun LoteCard(lote: Lote, onClick: () -> Unit) {
             Text("${lote.pesoKg} kg  •  $${lote.precoPorKg}/kg", color = textSecondary.copy(alpha = 0.7f), fontSize = 12.sp)
 
             Spacer(Modifier.height(10.dp))
-            Divider(color = glassBorder, thickness = 0.5.dp)
+            HorizontalDivider(color = glassBorder, thickness = 0.5.dp)
             Spacer(Modifier.height(10.dp))
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
