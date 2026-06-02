@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-Launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -26,13 +24,11 @@ fun MarketplaceScreen(navController: NavController,
                        viewModel: MarketplaceViewModel = viewModel()) {
     val lotes by viewModel.lotesFiltrados.collectAsState()
     var filtroAtivo by remember { mutableStateOf("Todos") }
-    val filtros = listOf("Todos", "Platina", "Hélio-3", "Titânio")
+    val filtros = listOf("Todos", "Platina", "Helio-3", "Titanio")
 
     Scaffold(topBar = {
         TopAppBar(
             title = { Text("MERCADO ESPACIAL", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
-            navigationIcon = { Icon(Icons.Filled.Star, "Foguete",
-                modifier = Modifier.padding(start = 12.dp), tint = accentCyan) },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = primaryDark, titleContentColor = textPrimary)
         )
