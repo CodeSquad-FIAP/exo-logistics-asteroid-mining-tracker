@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -22,6 +23,7 @@ import br.fiap.spacemining.ui.theme.*
 @Composable
 fun LoginScreen(navController: NavController) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
 
@@ -65,8 +67,10 @@ fun LoginScreen(navController: NavController) {
 
                     Button(onClick = {
                         if (email.isBlank() || senha.isBlank()) {
-                            snackbarHostState.showSnackbar("Preencha todos os campos",
-                                duration = SnackbarDuration.Short)
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Preencha todos os campos",
+                                    duration = SnackbarDuration.Short)
+                            }
                         } else {
                             navController.navigate("marketplace") {
                                 popUpTo("login") { inclusive = true }
