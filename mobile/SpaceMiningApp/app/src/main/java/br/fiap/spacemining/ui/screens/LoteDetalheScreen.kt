@@ -1,5 +1,6 @@
 package br.fiap.spacemining.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,8 +25,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit) {
     var mostrarDialog by remember { mutableStateOf(false) }
 
     if (lote == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Lote não encontrado", color = Color.Gray, fontSize = 18.sp)
+        Box(Modifier.fillMaxSize().background(primaryDark), contentAlignment = Alignment.Center) {
+            Text("Lote não encontrado", color = textSecondary, fontSize = 18.sp)
         }
         return
     }
@@ -36,25 +38,38 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit) {
     }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text("Detalhe do Lote") },
-            navigationIcon = { TextButton(onClick = onVoltar) { Text("< Voltar", color = accentBlue) } },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryDark,
-                titleContentColor = Color.White))
+        TopAppBar(
+            title = { Text("DETALHE DO LOTE", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
+            navigationIcon = {
+                TextButton(onClick = onVoltar) { Text("  < VOLTAR", color = accentCyan, fontWeight = FontWeight.Bold) }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryDark, titleContentColor = textPrimary))
     }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
-                 colors = CardDefaults.cardColors(containerColor = primaryDark)) {
+        Column(Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(primaryDark, surfaceDark)))
+            .padding(padding)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)) {
+
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                 colors = CardDefaults.cardColors(containerColor = cardDark)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text(lote.nomeMineral, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(lote.nomeMineral, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                        color = textPrimary, letterSpacing = 1.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("Missão: ${lote.missao}", color = Color.LightGray, fontSize = 14.sp)
+                    Text("Missão: ${lote.missao}", color = textSecondary, fontSize = 14.sp)
                     Spacer(Modifier.height(16.dp))
-                    Surface(shape = RoundedCornerShape(8.dp), color = statusColor.copy(alpha = 0.2f)) {
-                        Text("Status: ${lote.status.name.replace("_", " ")}",
-                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                             color = statusColor, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Surface(shape = RoundedCornerShape(8.dp), color = statusColor.copy(alpha = 0.15f)) {
+                        Text("STATUS: ${lote.status.name.replace("_", " ")}",
+                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                             color = statusColor, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                             letterSpacing = 1.sp)
                     }
                     Spacer(Modifier.height(16.dp))
+                    Divider(color = glassBorder, thickness = 0.5.dp)
+                    Spacer(Modifier.height(12.dp))
+
                     DetalheItem("Tipo", lote.tipo)
                     DetalheItem("Peso", "${lote.pesoKg} kg")
                     DetalheItem("Preço/kg", "$${String.format("%,.2f", lote.precoPorKg)}")
@@ -62,62 +77,76 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit) {
                     DetalheItem("Data Estimada", lote.dataEstimada)
                 }
             }
-            Spacer(Modifier.height(24.dp))
-            Text("Telemetria Simulada", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = goldAccent)
+
+            Spacer(Modifier.height(20.dp))
+            Text("TELEMETRIA SIMULADA", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                color = accentCyan, letterSpacing = 2.sp)
             Spacer(Modifier.height(8.dp))
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
-                 colors = CardDefaults.cardColors(containerColor = primaryDark)) {
+
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                 colors = CardDefaults.cardColors(containerColor = cardDark)) {
                 Column(Modifier.padding(16.dp)) {
-                    TelemetriaLinha("Temperatura", "-45°C")
-                    TelemetriaLinha("Pressão Interna", "1.02 atm")
-                    TelemetriaLinha("Distância da Terra", "384.400 km")
+                    TelemetriaLinha("Temperatura", "-45°C", "Operacional")
+                    TelemetriaLinha("Pressão Interna", "1.02 atm", "Estável")
+                    TelemetriaLinha("Distância da Terra", "384.400 km", "Nominal")
                 }
             }
+
             Spacer(Modifier.height(24.dp))
             Button(onClick = { mostrarDialog = true },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = statusDisponivel),
-                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = neonGreen),
+                shape = RoundedCornerShape(14.dp),
                 enabled = lote.status == StatusLote.DISPONIVEL) {
-                Text(if (lote.status == StatusLote.DISPONIVEL) "Confirmar Compra"
-                     else "Indisponível para compra",
-                     fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (lote.status == StatusLote.DISPONIVEL) "CONFIRMAR COMPRA"
+                     else "INDISPONÍVEL", fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
+                     color = primaryDark)
             }
         }
     }
 
     if (mostrarDialog) {
         AlertDialog(onDismissRequest = { mostrarDialog = false },
-            title = { Text("Confirmar aquisição", fontWeight = FontWeight.Bold) },
+            title = { Text("CONFIRMAR AQUISIÇÃO", fontWeight = FontWeight.Bold, color = textPrimary,
+                letterSpacing = 1.sp) },
             text = {
                 Column {
-                    Text("Resumo da aquisição:")
+                    Text("Resumo da aquisição:", color = textSecondary)
                     Spacer(Modifier.height(8.dp))
-                    Text("• Mineral: ${lote.nomeMineral}")
-                    Text("• Missão: ${lote.missao}")
-                    Text("• Peso: ${lote.pesoKg} kg")
-                    Text("• Valor: $${String.format("%,.2f", lote.precoTotal)} USD")
+                    Text("• Mineral: ${lote.nomeMineral}", color = textPrimary)
+                    Text("• Missão: ${lote.missao}", color = textPrimary)
+                    Text("• Peso: ${lote.pesoKg} kg", color = textPrimary)
+                    Text("• Valor: $${String.format("%,.2f", lote.precoTotal)} USD",
+                        color = goldAccent, fontWeight = FontWeight.Bold)
                 }
             },
-            confirmButton = { TextButton(onClick = { mostrarDialog = false }) { Text("Comprar", color = statusDisponivel) } },
-            dismissButton = { TextButton(onClick = { mostrarDialog = false }) { Text("Cancelar", color = Color.Gray) } },
-            containerColor = primaryDark, titleContentColor = Color.White,
-            textContentColor = Color.LightGray)
+            confirmButton = {
+                TextButton(onClick = { mostrarDialog = false }) {
+                    Text("COMPRAR", color = neonGreen, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialog = false }) {
+                    Text("CANCELAR", color = textSecondary)
+                }
+            },
+            containerColor = cardDark, titleContentColor = textPrimary,
+            textContentColor = textSecondary)
     }
 }
 
 @Composable
 private fun DetalheItem(label: String, valor: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = Color.Gray, fontSize = 14.sp)
-        Text(valor, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label.uppercase(), color = textSecondary, fontSize = 12.sp, letterSpacing = 1.sp)
+        Text(valor, color = textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun TelemetriaLinha(parametro: String, valor: String) {
+private fun TelemetriaLinha(parametro: String, valor: String, status: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(parametro, color = Color.LightGray, fontSize = 14.sp)
-        Text("$valor • Operacional", color = statusDisponivel, fontSize = 14.sp)
+        Text(parametro, color = textSecondary, fontSize = 13.sp)
+        Text("$valor • $status", color = neonGreen, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }

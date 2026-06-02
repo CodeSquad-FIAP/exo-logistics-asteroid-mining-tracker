@@ -22,36 +22,49 @@ fun LoteCard(lote: Lote, onClick: () -> Unit) {
         StatusLote.EM_TRANSITO -> statusTransito
         StatusLote.CRITICO -> statusCritico
     }
+
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = primaryDark),
-        border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.4f))
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = cardDark),
+        border = BorderStroke(1.dp, glassBorder)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(lote.nomeMineral, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Surface(shape = RoundedCornerShape(8.dp), color = statusColor.copy(alpha = 0.2f)) {
+
+                Text(lote.nomeMineral, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                    color = textPrimary, letterSpacing = 1.sp)
+
+                Surface(shape = RoundedCornerShape(8.dp), color = statusColor.copy(alpha = 0.15f)) {
                     Text(lote.status.name.replace("_", " "),
                          modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                         color = statusColor, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                         color = statusColor, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                         letterSpacing = 1.sp)
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text("Missão: ${lote.missao}", color = Color.LightGray, fontSize = 14.sp)
+
+            Spacer(Modifier.height(6.dp))
+            Text("Missão: ${lote.missao}", color = textSecondary, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
-            Text("${lote.pesoKg} kg • $${lote.precoPorKg}/kg", color = Color.Gray, fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Text("${lote.pesoKg} kg  •  $${lote.precoPorKg}/kg", color = textSecondary.copy(alpha = 0.7f), fontSize = 12.sp)
+
+            Spacer(Modifier.height(10.dp))
+            Divider(color = glassBorder, thickness = 0.5.dp)
+            Spacer(Modifier.height(10.dp))
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
+
                 Text("$${String.format("%,.2f", lote.precoTotal)} USD", color = goldAccent,
                      fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
                 Button(onClick = onClick,
                        colors = ButtonDefaults.buttonColors(containerColor = accentBlue),
-                       shape = RoundedCornerShape(8.dp)) { Text("Ver Detalhes") }
+                       shape = RoundedCornerShape(10.dp),
+                       contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
+                    Text("DETALHES", fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+                }
             }
         }
     }

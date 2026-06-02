@@ -13,7 +13,28 @@ public class AuthController : ControllerBase
     public AuthController(IAuthService authService)
     {
         _authService = authService;
+    
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
     }
+
+}
 
     /// <summary>
     /// Registra um novo investidor. Hash da senha com BCrypt custo 12.
@@ -32,13 +53,118 @@ public class AuthController : ControllerBase
         try
         {
             var result = await _authService.RegisterAsync(dto);
-            return CreatedAtAction(nameof(Register), new { id = result.Id }, result);
+            return CreatedAtAction(nameof(Register), new { id = result.Id 
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
         }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
+}, result);
+        
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
+}
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return Conflict(new { message = ex.Message 
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
         }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
     }
+
+});
+        
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
+}
+    
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
+}
 
     /// <summary>
     /// Autentica um investidor. Retorna 401 com mensagem genérica se inválido.
@@ -57,8 +183,71 @@ public class AuthController : ControllerBase
 
         var result = await _authService.LoginAsync(dto);
         if (result == null)
-            return Unauthorized(new { message = "Credenciais inválidas" });
+            return Unauthorized(new { message = "Credenciais inválidas" 
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
+});
 
         return Ok(result);
+    
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
     }
+
+}
+
+    /// <summary>
+    /// Envia instruções de recuperação de senha para o email informado.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<ActionResult> ForgotPassword([FromBody] DTOs.AuthLoginDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        // Em produção, enviaria email com link de reset.
+        // Por enquanto, apenas confirma se o email existe ou retorna sucesso genérico.
+        var investidor = await _authService.LoginAsync(dto);
+        if (investidor == null)
+        {
+            // Segurança: não revelar se o email existe ou não
+        }
+
+        return Ok(new { message = "Se o email estiver cadastrado, você receberá instruções para redefinir sua senha." });
+    }
+
 }
