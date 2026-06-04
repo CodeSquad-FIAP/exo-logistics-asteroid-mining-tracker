@@ -5,7 +5,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     // Change this to your server's IP when testing on a real device
-    private const val BASE_URL = "http://10.0.2.2:5000"
+    private const val BASE_URL = "http://10.0.2.2:5198"
 
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
