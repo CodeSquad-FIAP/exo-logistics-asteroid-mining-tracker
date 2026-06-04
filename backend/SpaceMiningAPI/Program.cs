@@ -7,14 +7,23 @@ using SpaceMiningAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Oracle Database ──
-var connString = Environment.GetEnvironmentVariable("ORACLE_CONN_STRING")
-                 ?? builder.Configuration.GetConnectionString("OracleConnection")
-                 ?? throw new InvalidOperationException("Defina ORACLE_CONN_STRING: a connection string nao e versionada.");
+// ── Database ──
+// Priority: ORACLE_CONN_STRING env → ConnectionStrings:OracleConnection in config → SQLite fallback
+var oracleConn = Environment.GetEnvironmentVariable("ORACLE_CONN_STRING")
+                 ?? builder.Configuration.GetConnectionString("OracleConnection");
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseOracle(connString, opts =>
-        opts.MigrationsHistoryTable("__EFMigrationsHistory", "SYSTEM")));
+if (!string.IsNullOrEmpty(oracleConn))
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseOracle(oracleConn, opts =>
+            opts.MigrationsHistoryTable("__EFMigrationsHistory", "SYSTEM")));
+}
+else
+{
+    // Fallback: SQLite em memória para desenvolvimento
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlite("Data Source=spacedb_dev.sqlite"));
+}
 
 // ── Repositories ──
 builder.Services.AddScoped<ILoteRepository, LoteRepository>();
@@ -41,12 +50,21 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new()
     {
         Title = "Space Mining API",
-        Description = "API da plataforma de mineração e leilão espacial — Global Solution 2026/1 FIAP",
+        Description = "API da plataforma de mineracao e leilao espacial — Global Solution 2026/1 FIAP",
         Version = "v1"
     });
 });
 
 var app = builder.Build();
+
+// ── Seed SQLite in-memory ──
+if (string.IsNullOrEmpty(oracleConn))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+    DbSeeder.Seed(db);
+}
 
 // ── Middleware ──
 app.UseMiddleware<ErrorHandlingMiddleware>();

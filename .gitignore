@@ -38,3 +38,6 @@ lint/outputs/
 lint/reports/
 .kotlin/
 gradle/gradle-daemon-jvm.properties
+
+## SQLite dev database
+*.sqlite

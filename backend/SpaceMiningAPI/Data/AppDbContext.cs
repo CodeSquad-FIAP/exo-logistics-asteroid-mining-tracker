@@ -22,7 +22,7 @@ public class AppDbContext : DbContext
             entity.ToTable("TIPO_MINERIO");
             entity.Property(e => e.Id).HasColumnName("ID_TIPO_MINERIO");
             entity.Property(e => e.Nome).HasColumnName("NOME").HasMaxLength(50).IsRequired();
-            entity.Property(e => e.PrecoBaseKg).HasColumnName("PRECO_BASE_KG").HasColumnType("NUMBER(12,2)").IsRequired();
+            entity.Property(e => e.PrecoBaseKg).HasColumnName("PRECO_BASE_KG").IsRequired();
             entity.Property(e => e.Descricao).HasColumnName("DESCRICAO").HasMaxLength(500);
             entity.HasIndex(e => e.Nome).IsUnique();
         });
@@ -56,8 +56,8 @@ public class AppDbContext : DbContext
             entity.Property(e => e.IdMissao).HasColumnName("ID_MISSAO").IsRequired();
             entity.Property(e => e.IdTipoMinerio).HasColumnName("ID_TIPO_MINERIO").IsRequired();
             entity.Property(e => e.IdInvestidor).HasColumnName("ID_INVESTIDOR");
-            entity.Property(e => e.PesoKg).HasColumnName("PESO_KG").HasColumnType("NUMBER(10,2)").IsRequired();
-            entity.Property(e => e.PrecoTotal).HasColumnName("PRECO_TOTAL").HasColumnType("NUMBER(14,2)").IsRequired();
+            entity.Property(e => e.PesoKg).HasColumnName("PESO_KG").IsRequired();
+            entity.Property(e => e.PrecoTotal).HasColumnName("PRECO_TOTAL").IsRequired();
             entity.Property(e => e.StatusLote).HasColumnName("STATUS_LOTE").HasMaxLength(20).HasDefaultValue("DISPONIVEL");
             entity.Property(e => e.DtCompra).HasColumnName("DT_COMPRA");
 
@@ -71,9 +71,9 @@ public class AppDbContext : DbContext
             entity.ToTable("TELEMETRIA");
             entity.Property(e => e.Id).HasColumnName("ID_TELEMETRIA");
             entity.Property(e => e.IdLote).HasColumnName("ID_LOTE").IsRequired();
-            entity.Property(e => e.TemperaturaCelsius).HasColumnName("TEMPERATURA_CELSIUS").HasColumnType("NUMBER(8,2)");
-            entity.Property(e => e.IntegridadeEstruturalPct).HasColumnName("INTEGRIDADE_ESTRUTURAL_PCT").HasColumnType("NUMBER(5,2)");
-            entity.Property(e => e.AltitudeKm).HasColumnName("ALTITUDE_KM").HasColumnType("NUMBER(10,2)");
+            entity.Property(e => e.TemperaturaCelsius).HasColumnName("TEMPERATURA_CELSIUS");
+            entity.Property(e => e.IntegridadeEstruturalPct).HasColumnName("INTEGRIDADE_ESTRUTURAL_PCT");
+            entity.Property(e => e.AltitudeKm).HasColumnName("ALTITUDE_KM");
             entity.Property(e => e.StatusSensor).HasColumnName("STATUS_SENSOR").HasMaxLength(20);
             entity.Property(e => e.DtLeitura).HasColumnName("DT_LEITURA");
 
