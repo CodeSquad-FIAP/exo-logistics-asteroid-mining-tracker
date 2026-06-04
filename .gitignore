@@ -15,3 +15,26 @@ TestResults/
 x64/
 [Bb]uild/
 *.DotSettings.user
+
+## Android / Kotlin
+.gradle/
+build/
+*.apk
+*.aab
+*.ap_
+local.properties
+*.iml
+.idea/
+*.hprof
+*.keystore
+*.jks
+captures/
+.externalNativeBuild/
+.cxx/
+*.kotlin_module
+lint/generated/
+lint/intermediates/
+lint/outputs/
+lint/reports/
+.kotlin/
+gradle/gradle-daemon-jvm.properties

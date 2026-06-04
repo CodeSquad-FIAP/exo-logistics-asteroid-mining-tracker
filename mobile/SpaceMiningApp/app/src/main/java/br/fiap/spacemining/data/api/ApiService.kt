@@ -2,7 +2,10 @@ package br.fiap.spacemining.data.api
 
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
     @POST("/api/auth/register")
@@ -13,4 +16,17 @@ interface ApiService {
 
     @POST("/api/auth/forgot-password")
     suspend fun forgotPassword(@Body request: ForgotPasswordRequest): Response<Map<String, String>>
+
+    // ── Lotes ──
+
+    @GET("/api/lotes")
+    suspend fun getLotes(
+        @Query("status") status: String? = null,
+        @Query("minerio") minerio: String? = null
+    ): Response<List<LoteResponse>>
+
+    @GET("/api/lotes/{id}")
+    suspend fun getLoteById(
+        @Path("id") id: Int
+    ): Response<LoteResponse>
 }
