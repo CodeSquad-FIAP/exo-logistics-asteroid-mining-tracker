@@ -242,7 +242,11 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     Text("• $ " + "%,.2f".format(lote!!.precoTotal) + " USD", color = cosmicCyan, fontWeight = FontWeight.Bold)
                 } },
                 confirmButton = { TextButton(onClick = {
-                    snackbarMsg = "Lote ${lote!!.nomeMineral} adquirido por \$ ${"%,.2f".format(lote!!.precoTotal)} USD"
+                    val nome = lote!!.nomeMineral
+                    val total = lote!!.precoTotal
+                    val mission = lote!!.missao
+                    val peso = lote!!.pesoKg
+                    snackbarMsg = "LOTE ADQUIRIDO! $nome ($peso kg) - Missao: $mission - Total: \$ ${"%,.2f".format(total)} USD"
                     lote = lote!!.copy(status = StatusLote.EM_TRANSITO)
                     mostrarDialog = false
                 }) { Text("CONFIRMAR", color = stGreen) }},
