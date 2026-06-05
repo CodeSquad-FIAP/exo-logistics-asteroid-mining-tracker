@@ -36,17 +36,19 @@ fun LoginScreen(navController: NavController) {
 
         Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = Color.Transparent) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
-
-                Spacer(Modifier.weight(0.3f))
+                verticalArrangement = Arrangement.Center
+            ) {
                 GlassCard(Modifier.widthIn(max = 400.dp)) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(24.dp))
                     Text("ACESSAR", fontSize = 22.sp, fontWeight = FontWeight.Light,
-                        color = textPrimary, letterSpacing = 6.sp)
+                        color = textPrimary, letterSpacing = 6.sp,
+                        modifier = Modifier.align(Alignment.CenterHorizontally))
                     Spacer(Modifier.height(4.dp))
-                    Text("Insira suas credenciais", fontSize = 12.sp, color = textTertiary)
+                    Text("Insira suas credenciais", fontSize = 12.sp, color = textTertiary,
+                        modifier = Modifier.align(Alignment.CenterHorizontally))
                     Spacer(Modifier.height(24.dp))
                     PremiumTextField(value = email, onValueChange = { email = it },
                         label = "Email", keyboardType = KeyboardType.Email)
@@ -54,34 +56,40 @@ fun LoginScreen(navController: NavController) {
                     PremiumTextField(value = senha, onValueChange = { senha = it },
                         label = "Senha", isPassword = true)
                     Spacer(Modifier.height(24.dp))
-                    PremiumButton(onClick = {
-                        if (email.isBlank() || senha.isBlank())
-                            coroutineScope.launch { snackbarHostState.showSnackbar("Preencha todos os campos") }
-                        else {
-                            isLoading = true
-                            coroutineScope.launch {
-                                repository.login(email, senha).fold(
-                                    onSuccess = { auth ->
-                                        UserSession.login(auth.id, auth.email, auth.nome)
+                    PremiumButton(
+                        onClick = {
+                            if (email.isBlank() || senha.isBlank()) {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Preencha todos os campos")
+                                }
+                            } else {
+                                isLoading = true
+                                coroutineScope.launch {
+                                    val result = repository.login(email.trim(), senha)
+                                    result.onSuccess { auth ->
+                                        UserSession.login(auth.id, email.trim(), auth.nome)
                                         navController.navigate("marketplace") {
                                             popUpTo("welcome") { inclusive = true }
                                         }
-                                    },
-                                    onFailure = { e ->
-                                        isLoading = false
-                                        snackbarHostState.showSnackbar(e.message ?: "Erro ao fazer login")
+                                    }.onFailure { err ->
+                                        snackbarHostState.showSnackbar(err.message ?: "Erro no login")
                                     }
-                                )
+                                    isLoading = false
+                                }
                             }
-                        }
-                    }, modifier = Modifier.fillMaxWidth(), text = "ENTRAR", enabled = !isLoading)
-                    Spacer(Modifier.height(12.dp))
+                        },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        text = if (isLoading) "ENTRANDO..." else "ENTRAR",
+                        enabled = !isLoading
+                    )
+                    Spacer(Modifier.height(8.dp))
                     TextButton(onClick = { navController.navigate("forgot-password") },
-                        modifier = Modifier.fillMaxWidth()) {
+                        modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Text("Esqueceu sua senha?", color = textTertiary, fontSize = 12.sp)
                     }
+                    Spacer(Modifier.height(16.dp))
                 }
-                Spacer(Modifier.weight(0.3f))
+                Spacer(Modifier.height(20.dp))
                 TextButton(onClick = { navController.navigate("signup") }) {
                     Text("Nao tem conta? Criar agora", color = textTertiary, fontSize = 13.sp)
                 }

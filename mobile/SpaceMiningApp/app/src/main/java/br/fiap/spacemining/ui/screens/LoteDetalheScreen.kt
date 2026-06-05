@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.fiap.spacemining.data.Lote
+import br.fiap.spacemining.data.MockData
 import br.fiap.spacemining.data.StatusLote
 import br.fiap.spacemining.data.UserSession
 import br.fiap.spacemining.data.api.LanceResponse
@@ -47,14 +48,18 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
 
     LaunchedEffect(loteId) {
         isLoading = true
-        val cached = viewModel.lotesFiltrados.value.find { it.id == loteId }
-        if (cached != null) {
-            lote = cached; isLoading = false; showContent = true
-            cached.id.toIntOrNull()?.let { if (cached.status == StatusLote.EM_LEILAO) viewModel.carregarLances(it) }
+        // Busca direta no MockData pelo ID string
+        val encontrado = MockData.lotes.find { it.id == loteId }
+        if (encontrado != null) {
+            lote = encontrado; isLoading = false; showContent = true
         } else {
-            viewModel.buscarLotePorId(loteId) { r ->
-                lote = r; isLoading = false; showContent = true
-                r?.id?.toIntOrNull()?.let { if (r.status == StatusLote.EM_LEILAO) viewModel.carregarLances(it) }
+            val cached = viewModel.lotesFiltrados.value.find { it.id == loteId }
+            if (cached != null) {
+                lote = cached; isLoading = false; showContent = true
+            } else {
+                viewModel.buscarLotePorId(loteId) { r ->
+                    lote = r; isLoading = false; showContent = true
+                }
             }
         }
     }

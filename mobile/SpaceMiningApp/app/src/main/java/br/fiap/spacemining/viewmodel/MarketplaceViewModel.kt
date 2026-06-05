@@ -138,3 +138,11 @@ class MarketplaceViewModel : ViewModel() {
         }
     }
 }
+
+    /** Forca o uso de MockData (ignora API) para dispositivos reais */
+    fun usarMockData() {
+        _lotesFiltrados.value = MockData.lotes
+        _isLoading.value = false
+        _errorMessage.value = null
+    }
+

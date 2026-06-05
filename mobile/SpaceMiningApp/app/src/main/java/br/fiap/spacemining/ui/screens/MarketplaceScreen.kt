@@ -30,6 +30,14 @@ fun MarketplaceScreen(navController: NavController,
     val lotes by viewModel.lotesFiltrados.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    var hasLoaded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (!hasLoaded && lotes.isEmpty()) {
+            viewModel.usarMockData()
+            hasLoaded = true
+        }
+    }
     var filtroAtivo by remember { mutableStateOf("Todos") }
     val filtros = listOf("Todos", "Platina", "Helio-3", "Titanio")
     var showContent by remember { mutableStateOf(false) }
