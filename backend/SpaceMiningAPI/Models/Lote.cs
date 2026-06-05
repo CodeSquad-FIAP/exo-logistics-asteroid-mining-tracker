@@ -46,4 +46,6 @@ public class Lote
     public Investidor? Investidor { get; set; }
 
     public ICollection<Telemetria> Telemetrias { get; set; } = new List<Telemetria>();
+
+    public ICollection<Lance> Lances { get; set; } = new List<Lance>();
 }

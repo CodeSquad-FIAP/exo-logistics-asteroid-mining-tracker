@@ -83,7 +83,7 @@ public class LoteService : ILoteService
 
         if (!string.IsNullOrWhiteSpace(dto.StatusLote))
         {
-            var validStatus = new[] { "DISPONIVEL", "EM_TRANSITO", "ENTREGUE", "CANCELADO", "CRITICO" };
+            var validStatus = new[] { "DISPONIVEL", "EM_LEILAO", "EM_TRANSITO", "ENTREGUE", "CANCELADO", "CRITICO" };
             if (!validStatus.Contains(dto.StatusLote.ToUpper()))
                 throw new ArgumentException($"Status inválido: {dto.StatusLote}");
 

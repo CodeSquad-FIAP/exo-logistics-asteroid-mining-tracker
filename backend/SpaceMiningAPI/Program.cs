@@ -29,11 +29,13 @@ else
 builder.Services.AddScoped<ILoteRepository, LoteRepository>();
 builder.Services.AddScoped<IInvestidorRepository, InvestidorRepository>();
 builder.Services.AddScoped<ITelemetriaRepository, TelemetriaRepository>();
+builder.Services.AddScoped<ILanceRepository, LanceRepository>();
 
 // ── Services ──
 builder.Services.AddScoped<ILoteService, LoteService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITelemetriaService, TelemetriaService>();
+builder.Services.AddScoped<ILanceService, LanceService>();
 
 // ── Controllers + JSON ──
 builder.Services.AddControllers()

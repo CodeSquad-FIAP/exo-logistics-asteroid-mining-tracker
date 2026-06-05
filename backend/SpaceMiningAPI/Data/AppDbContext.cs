@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<Missao> Missoes => Set<Missao>();
     public DbSet<Lote> Lotes => Set<Lote>();
     public DbSet<Telemetria> Telemetrias => Set<Telemetria>();
+    public DbSet<Lance> Lances => Set<Lance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -78,6 +79,20 @@ public class AppDbContext : DbContext
             entity.Property(e => e.DtLeitura).HasColumnName("DT_LEITURA");
 
             entity.HasOne(e => e.Lote).WithMany(l => l.Telemetrias).HasForeignKey(e => e.IdLote);
+        });
+
+        modelBuilder.Entity<Lance>(entity =>
+        {
+            entity.ToTable("LANCE");
+            entity.Property(e => e.Id).HasColumnName("ID_LANCE");
+            entity.Property(e => e.IdLote).HasColumnName("ID_LOTE").IsRequired();
+            entity.Property(e => e.IdInvestidor).HasColumnName("ID_INVESTIDOR").IsRequired();
+            entity.Property(e => e.Valor).HasColumnName("VALOR").IsRequired();
+            entity.Property(e => e.DtLance).HasColumnName("DT_LANCE");
+
+            entity.HasOne(e => e.Lote).WithMany(l => l.Lances).HasForeignKey(e => e.IdLote);
+            entity.HasOne(e => e.Investidor).WithMany().HasForeignKey(e => e.IdInvestidor);
+            entity.HasIndex(e => new { e.IdLote, e.Valor }).IsDescending(false, true);
         });
     }
 }
