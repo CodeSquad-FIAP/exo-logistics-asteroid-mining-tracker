@@ -38,22 +38,22 @@ fun SignUpScreen(navController: NavController) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(primaryDark, cardDark)))
+                .background(Brush.verticalGradient(listOf(spaceBlack, spaceCard)))
                 .padding(padding),
             contentAlignment = Alignment.Center
         ) {
             Card(
                 modifier = Modifier.widthIn(max = 400.dp).padding(20.dp),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = surfaceDark.copy(alpha = 0.9f))
+                colors = CardDefaults.cardColors(containerColor = spaceCard)
             ) {
                 Column(modifier = Modifier.padding(24.dp).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally) {
 
                     Text("CRIAR CONTA", fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                        color = accentCyan, letterSpacing = 4.sp)
+                        color = cosmicCyan, letterSpacing = 4.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("Junte-se ao mercado espacial", fontSize = 13.sp, color = textSecondary)
+                    Text("Junte-se ao mercado espacial", fontSize = 13.sp, color = textTertiary)
                     Spacer(Modifier.height(24.dp))
 
                     OutlinedTextField(value = nome, onValueChange = { nome = it },
@@ -126,7 +126,7 @@ fun SignUpScreen(navController: NavController) {
                     Spacer(Modifier.height(16.dp))
 
                     TextButton(onClick = { navController.popBackStack() }) {
-                        Text("Já tem conta? Fazer login", color = accentCyan, fontSize = 13.sp)
+                        Text("Já tem conta? Fazer login", color = cosmicCyan, fontSize = 13.sp)
                     }
                 }
             }
@@ -136,8 +136,8 @@ fun SignUpScreen(navController: NavController) {
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = accentCyan, unfocusedBorderColor = glassBorder,
-    focusedLabelColor = accentCyan, unfocusedLabelColor = textSecondary,
+    focusedBorderColor = cosmicCyan, unfocusedBorderColor = glassBorder,
+    focusedLabelColor = cosmicCyan, unfocusedLabelColor = textTertiary,
     focusedTextColor = textPrimary, unfocusedTextColor = textPrimary,
-    cursorColor = accentCyan
+    cursorColor = cosmicCyan
 )

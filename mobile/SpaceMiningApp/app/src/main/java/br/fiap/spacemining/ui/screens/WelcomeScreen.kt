@@ -1,115 +1,90 @@
 package br.fiap.spacemining.ui.screens
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.Canvas
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import br.fiap.spacemining.ui.components.*
 import br.fiap.spacemining.ui.theme.*
-import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 @Composable
 fun WelcomeScreen(navController: NavController) {
-    val stars = remember {
-        List(60) {
-            Pair(
-                Random.nextFloat(),
-                Random.nextFloat()
-            )
-        }
+    var showContent by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(400)
+        showContent = true
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(primaryDark)) {
-        // Static stars
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            stars.forEach { (x, y) ->
-                drawCircle(
-                    color = Color.White.copy(alpha = Random.nextFloat() * 0.5f + 0.2f),
-                    radius = Random.nextFloat() * 2.5f + 0.5f,
-                    center = Offset(size.width * x, size.height * y)
-                )
-            }
-        }
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(Brush.verticalGradient(listOf(spaceBlack, spaceDark, spaceMid)))
+    ) {
+        SpaceBackground()
+
+        val fadeAnim by animateFloatAsState(
+            targetValue = if (showContent) 1f else 0f,
+            animationSpec = tween(800), label = "fadeIn"
+        )
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(fadeAnim)
+                .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Spacer(Modifier.weight(0.8f))
+            Spacer(Modifier.weight(1f))
 
-            Text(
-                text = "SPACE MINING",
-                fontSize = 40.sp, fontWeight = FontWeight.Bold,
-                color = accentCyan, textAlign = TextAlign.Center,
-                letterSpacing = 8.sp
-            )
+            // Logo / Brand
+            Text("STELLAR", fontSize = 42.sp, fontWeight = FontWeight.Light,
+                color = textPrimary, letterSpacing = 14.sp)
+            Spacer(Modifier.height(4.dp))
+            Text("RESOURCES", fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                color = cosmicBlue, letterSpacing = 8.sp)
 
-            Text(
-                text = "EXO-LOGISTICS", fontSize = 14.sp,
-                color = goldAccent, letterSpacing = 12.sp,
-                textAlign = TextAlign.Center
-            )
+            Spacer(Modifier.height(16.dp))
 
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = "Plataforma de Mineracao e Leilao Espacial",
+            // Tagline
+            Text("Plataforma de mineracao e leilao espacial",
                 fontSize = 13.sp, color = textSecondary,
-                textAlign = TextAlign.Center, letterSpacing = 2.sp
-            )
+                textAlign = TextAlign.Center, letterSpacing = 1.sp)
 
             Spacer(Modifier.weight(1f))
 
-            Button(
+            // Actions
+            PremiumButton(
                 onClick = { navController.navigate("login") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentBlue),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("ENTRAR", fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            OutlinedButton(
-                onClick = { navController.navigate("signup") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = accentCyan),
-                shape = RoundedCornerShape(16.dp),
-                border = ButtonDefaults.outlinedButtonBorder.copy(
-                    brush = Brush.horizontalGradient(listOf(accentCyan, accentPurple))
-                )
-            ) {
-                Text("CRIAR CONTA", fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-            }
+                modifier = Modifier.fillMaxWidth(),
+                text = "ACESSAR PLATAFORMA"
+            )
 
             Spacer(Modifier.height(12.dp))
 
-            TextButton(onClick = { navController.navigate("forgot-password") }) {
-                Text("Esqueceu sua senha?", color = textSecondary, fontSize = 13.sp)
-            }
-
-            Spacer(Modifier.weight(0.3f))
-
-            Text(
-                text = "Global Solution 2026/1 • FIAP",
-                fontSize = 11.sp, color = textSecondary.copy(alpha = 0.5f),
-                letterSpacing = 2.sp
+            GlassOutlinedButton(
+                onClick = { navController.navigate("signup") },
+                modifier = Modifier.fillMaxWidth(),
+                text = "CRIAR CONTA",
+                color = textSecondary
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
+
+            Text("Global Solution 2026/1 — FIAP",
+                fontSize = 10.sp, color = textTertiary,
+                letterSpacing = 2.sp)
         }
     }
 }

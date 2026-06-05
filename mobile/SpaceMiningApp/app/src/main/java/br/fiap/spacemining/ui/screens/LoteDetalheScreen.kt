@@ -1,5 +1,6 @@
 package br.fiap.spacemining.ui.screens
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -10,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.graphics.Color
@@ -22,8 +24,10 @@ import br.fiap.spacemining.data.Lote
 import br.fiap.spacemining.data.StatusLote
 import br.fiap.spacemining.data.UserSession
 import br.fiap.spacemining.data.api.LanceResponse
+import br.fiap.spacemining.ui.components.*
 import br.fiap.spacemining.ui.theme.*
 import br.fiap.spacemining.viewmodel.MarketplaceViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,352 +41,227 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
     var valorLance by remember { mutableStateOf("") }
     var snackbarMsg by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-
     val lances by viewModel.lancesAtuais.collectAsState()
     val maiorLance by viewModel.maiorLance.collectAsState()
+    var showContent by remember { mutableStateOf(false) }
 
-    // Carrega o lote
     LaunchedEffect(loteId) {
         isLoading = true
         val cached = viewModel.lotesFiltrados.value.find { it.id == loteId }
         if (cached != null) {
-            lote = cached
-            isLoading = false
-            val idNum = cached.id.toIntOrNull()
-            if (idNum != null && cached.status == StatusLote.EM_LEILAO) {
-                viewModel.carregarLances(idNum)
-            }
+            lote = cached; isLoading = false; showContent = true
+            cached.id.toIntOrNull()?.let { if (cached.status == StatusLote.EM_LEILAO) viewModel.carregarLances(it) }
         } else {
-            viewModel.buscarLotePorId(loteId) { resultado ->
-                lote = resultado
-                isLoading = false
-                val idNum = resultado?.id?.toIntOrNull()
-                if (idNum != null && resultado?.status == StatusLote.EM_LEILAO) {
-                    viewModel.carregarLances(idNum)
-                }
+            viewModel.buscarLotePorId(loteId) { r ->
+                lote = r; isLoading = false; showContent = true
+                r?.id?.toIntOrNull()?.let { if (r.status == StatusLote.EM_LEILAO) viewModel.carregarLances(it) }
             }
         }
     }
 
-    // Snackbar para mensagens
-    LaunchedEffect(snackbarMsg) {
-        snackbarMsg?.let {
-            snackbarHostState.showSnackbar(it)
-            snackbarMsg = null
-        }
-    }
+    LaunchedEffect(snackbarMsg) { snackbarMsg?.let { snackbarHostState.showSnackbar(it); snackbarMsg = null } }
+
+    val fadeAnim by animateFloatAsState(targetValue = if (showContent) 1f else 0f,
+        animationSpec = tween(500), label = "fade")
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { scaffoldPadding ->
-        when {
-            isLoading -> {
-                Box(Modifier.fillMaxSize().background(primaryDark), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(spaceBlack, spaceDark)))) {
+            SpaceBackground()
+
+            when {
+                isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = cosmicBlue, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                }
+                lote == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = accentCyan, strokeWidth = 2.dp)
-                        Spacer(Modifier.height(12.dp))
-                        Text("CARREGANDO...", color = textSecondary, fontSize = 12.sp, letterSpacing = 2.sp)
-                    }
-                }
-            }
-            lote == null -> {
-                Box(Modifier.fillMaxSize().background(primaryDark), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-                        Text("Lote nao encontrado", color = textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("Lote nao encontrado", color = textPrimary, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = onVoltar, colors = ButtonDefaults.buttonColors(containerColor = accentBlue)) {
-                            Text("VOLTAR", fontWeight = FontWeight.Bold)
-                        }
+                        PremiumButton(onClick = onVoltar, text = "VOLTAR")
                     }
                 }
-            }
-            else -> {
-                val loteAtual = lote!!
-                val statusColor = when (loteAtual.status) {
-                    StatusLote.DISPONIVEL -> statusDisponivel
-                    StatusLote.EM_LEILAO -> accentPurple
-                    StatusLote.EM_TRANSITO -> statusTransito
-                    StatusLote.CRITICO -> statusCritico
-                }
+                else -> {
+                    val loteAtual = lote!!
+                    val statusColor = when (loteAtual.status) {
+                        StatusLote.DISPONIVEL -> stGreen; StatusLote.EM_LEILAO -> cosmicViolet
+                        StatusLote.EM_TRANSITO -> stYellow; StatusLote.CRITICO -> stRed
+                    }
+                    val statusLabel = when (loteAtual.status) {
+                        StatusLote.DISPONIVEL -> "DISPONIVEL"; StatusLote.EM_LEILAO -> "EM LEILAO"
+                        StatusLote.EM_TRANSITO -> "EM TRANSITO"; StatusLote.CRITICO -> "CRITICO"
+                    }
 
-                Scaffold(topBar = {
-                    TopAppBar(
-                        title = { Text("DETALHE DO LOTE", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
-                        navigationIcon = {
-                            TextButton(onClick = onVoltar) { Text("  < VOLTAR", color = accentCyan, fontWeight = FontWeight.Bold) }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = primaryDark, titleContentColor = textPrimary))
-                }) { padding ->
-                    Column(Modifier
-                        .fillMaxSize()
-                        .background(Brush.verticalGradient(listOf(primaryDark, surfaceDark)))
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)) {
+                    Column(Modifier.fillMaxSize().padding(scaffoldPadding).alpha(fadeAnim)) {
+                        // Custom Top bar
+                        Surface(color = spaceDark.copy(alpha = 0.9f)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = onVoltar) { Text("← Voltar", color = cosmicBlue, fontSize = 13.sp) }
+                                Spacer(Modifier.weight(1f))
+                                Text("DETALHE", fontWeight = FontWeight.Light, color = textPrimary,
+                                    letterSpacing = 3.sp, fontSize = 13.sp)
+                                Spacer(Modifier.weight(1f))
+                                Spacer(Modifier.width(80.dp))
+                            }
+                        }
 
-                        // Card do Lote
-                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-                             colors = CardDefaults.cardColors(containerColor = cardDark)) {
-                            Column(Modifier.padding(20.dp)) {
-                                Text(loteAtual.nomeMineral, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            // Hero Card
+                            GlassCard(Modifier.fillMaxWidth(), borderColor = statusColor.copy(alpha = 0.3f),
+                                gradient = listOf(spaceCard, spaceCardLight)) {
+                                Text(loteAtual.nomeMineral, fontSize = 26.sp, fontWeight = FontWeight.Light,
                                     color = textPrimary, letterSpacing = 1.sp)
-                                Spacer(Modifier.height(4.dp))
-                                Text("Missao: ${loteAtual.missao}", color = textSecondary, fontSize = 14.sp)
+                                Spacer(Modifier.height(2.dp))
+                                Text(loteAtual.missao, color = textSecondary, fontSize = 13.sp)
                                 Spacer(Modifier.height(16.dp))
-                                Surface(shape = RoundedCornerShape(8.dp), color = statusColor.copy(alpha = 0.15f)) {
-                                    Text(statusText(loteAtual.status),
-                                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                                         color = statusColor, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                                         letterSpacing = 1.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(shape = RoundedCornerShape(6.dp), color = statusColor.copy(alpha = 0.12f)) {
+                                        Text(statusLabel, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                                            color = statusColor,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
+                                    }
                                 }
                                 Spacer(Modifier.height(16.dp))
                                 HorizontalDivider(color = glassBorder, thickness = 0.5.dp)
                                 Spacer(Modifier.height(12.dp))
-
-                                DetalheItem("Tipo", loteAtual.tipo)
-                                DetalheItem("Peso", "%,.1f".format(loteAtual.pesoKg) + " kg")
-                                DetalheItem("Preco/kg", "$ " + "%,.2f".format(loteAtual.precoPorKg))
-                                DetalheItem("Preco Total", "$ " + "%,.2f".format(loteAtual.precoTotal) + " USD")
-                                DetalheItem("Data Estimada", loteAtual.dataEstimada)
+                                StatItem("Tipo", loteAtual.tipo)
+                                StatItem("Peso", "%,.1f".format(loteAtual.pesoKg) + " kg")
+                                StatItem("Preco/kg", "$ " + "%,.2f".format(loteAtual.precoPorKg))
+                                StatItem("Preco Total", "$ " + "%,.2f".format(loteAtual.precoTotal) + " USD", cosmicCyan)
+                                StatItem("Previsao", loteAtual.dataEstimada)
                             }
-                        }
 
-                        Spacer(Modifier.height(20.dp))
+                            Spacer(Modifier.height(16.dp))
 
-                        // ── TELEMETRIA EM TEMPO REAL ──
-                        Text("TELEMETRIA EM TEMPO REAL", fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                            color = accentCyan, letterSpacing = 2.sp)
-                        Spacer(Modifier.height(8.dp))
-
-                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-                             colors = CardDefaults.cardColors(containerColor = cardDark)) {
-                            Row(Modifier.padding(16.dp).fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Column {
-                                    Text("Monitoramento ao vivo", color = textPrimary, fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium)
-                                    Text("Temperatura, integridade, altitude", color = textSecondary, fontSize = 12.sp)
-                                }
-                                Button(onClick = { onAbrirDashboard(loteAtual.id, loteAtual.nomeMineral) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentCyan),
-                                    shape = RoundedCornerShape(10.dp)) {
-                                    Text("ABRIR DASHBOARD", fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp, color = primaryDark)
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-
-                        // ── SECAO DE LEILAO ──
-                        if (loteAtual.status == StatusLote.EM_LEILAO) {
-                            Text("LEILAO ATIVO", fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                                color = accentPurple, letterSpacing = 2.sp)
+                            // Dashboard
+                            SectionTitle("MONITORAMENTO")
                             Spacer(Modifier.height(8.dp))
-
-                            // Maior lance em destaque
-                            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-                                 colors = CardDefaults.cardColors(containerColor = cardDark),
-                                 border = androidx.compose.foundation.BorderStroke(1.dp, accentPurple.copy(alpha = 0.3f))) {
-                                Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("MAIOR LANCE", fontSize = 11.sp, color = textSecondary, letterSpacing = 2.sp)
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        if (maiorLance != null) "$ " + "%,.2f".format(maiorLance!!.valor) + " USD"
-                                        else "Nenhum lance ainda",
-                                        fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                                        color = if (maiorLance != null) goldAccent else textSecondary
-                                    )
-                                    if (maiorLance != null) {
-                                        Text("por ${maiorLance!!.nomeInvestidor ?: "desconhecido"}",
-                                            fontSize = 12.sp, color = textSecondary)
+                            GlassCard(Modifier.fillMaxWidth(), gradient = listOf(spaceCard, spaceCardLight)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("Telemetria ao vivo", color = textPrimary, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                        Text("Temperatura, integridade, altitude", color = textTertiary, fontSize = 11.sp)
                                     }
-                                    Spacer(Modifier.height(4.dp))
-                                    Text("Lance minimo: $ " + "%,.2f".format(loteAtual.precoTotal) + " USD",
-                                        fontSize = 11.sp, color = textSecondary)
+                                    PremiumButton(onClick = { onAbrirDashboard(loteAtual.id, loteAtual.nomeMineral) },
+                                        text = "DASHBOARD", color = cosmicCyan)
                                 }
                             }
 
-                            Spacer(Modifier.height(12.dp))
-
-                            // Lista de lances
-                            if (lances.isNotEmpty()) {
-                                Text("HISTORICO DE LANCES (${lances.size})", fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold, color = textSecondary, letterSpacing = 1.sp)
+                            // Leilao
+                            if (loteAtual.status == StatusLote.EM_LEILAO) {
+                                Spacer(Modifier.height(20.dp))
+                                SectionTitle("LEILAO ATIVO")
                                 Spacer(Modifier.height(8.dp))
-                                lances.forEach { lance ->
-                                    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                         shape = RoundedCornerShape(10.dp),
-                                         colors = CardDefaults.cardColors(containerColor = cardDark.copy(alpha = 0.7f))) {
-                                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+
+                                GlassCard(Modifier.fillMaxWidth(), borderColor = cosmicViolet.copy(alpha = 0.3f)) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                        Text("MAIOR LANCE", fontSize = 9.sp, color = textTertiary, letterSpacing = 2.sp)
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            if (maiorLance != null) "$ " + "%,.2f".format(maiorLance!!.valor) + " USD"
+                                            else "Aguardando lances...",
+                                            fontSize = 24.sp, fontWeight = FontWeight.Light, color = if (maiorLance != null) cosmicCyan else textTertiary)
+                                        if (maiorLance != null) {
+                                            Text("por ${maiorLance!!.nomeInvestidor ?: "desconhecido"}",
+                                                color = textSecondary, fontSize = 12.sp)
+                                        }
+                                        Spacer(Modifier.height(8.dp))
+                                        Text("Minimo: $ " + "%,.2f".format(loteAtual.precoTotal) + " USD",
+                                            fontSize = 10.sp, color = textTertiary)
+                                    }
+                                }
+
+                                if (lances.isNotEmpty()) {
+                                    Spacer(Modifier.height(12.dp))
+                                    SectionTitle("LANCES (${lances.size})")
+                                    Spacer(Modifier.height(8.dp))
+                                    lances.forEach { lance ->
+                                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                            .background(glassWhite, RoundedCornerShape(8.dp))
+                                            .padding(horizontal = 14.dp, vertical = 10.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically) {
                                             Column {
                                                 Text(lance.nomeInvestidor ?: "Investidor", color = textPrimary,
                                                     fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                                Text(formatarData(lance.dtLance), color = textSecondary, fontSize = 11.sp)
+                                                Text(lance.dtLance.take(16), color = textTertiary, fontSize = 10.sp)
                                             }
                                             Text("$ " + "%,.2f".format(lance.valor) + " USD",
-                                                color = goldAccent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                                color = cosmicCyan, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                         }
                                     }
                                 }
-                            }
 
-                            Spacer(Modifier.height(16.dp))
-
-                            // Botoes de leilao
-                            if (UserSession.isLoggedIn) {
-                                Button(onClick = { mostrarLanceDialog = true },
-                                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentPurple),
-                                    shape = RoundedCornerShape(14.dp)) {
-                                    Text("DAR LANCE", fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
-                                        color = Color.White)
+                                Spacer(Modifier.height(12.dp))
+                                if (UserSession.isLoggedIn) {
+                                    PremiumButton(onClick = { mostrarLanceDialog = true },
+                                        modifier = Modifier.fillMaxWidth(), text = "DAR LANCE", color = cosmicViolet)
+                                } else {
+                                    Text("Faca login para dar lances", color = textTertiary, fontSize = 11.sp,
+                                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                                 }
-                            } else {
-                                Text("Faça login para dar lances", color = textSecondary, fontSize = 12.sp,
-                                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            }
 
-                            // Botao finalizar (simulado - qualquer usuario logado pode finalizar para demonstracao)
-                            if (lances.isNotEmpty()) {
-                                Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = {
-                                    val idNum = loteAtual.id.toIntOrNull()
-                                    if (idNum != null) {
-                                        viewModel.finalizarLeilao(idNum) { ok, msg ->
-                                            snackbarMsg = msg
-                                            if (ok) {
-                                                lote = loteAtual.copy(status = StatusLote.EM_TRANSITO)
+                                if (lances.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    GlassOutlinedButton(onClick = {
+                                        loteAtual.id.toIntOrNull()?.let { id ->
+                                            viewModel.finalizarLeilao(id) { ok, msg ->
+                                                snackbarMsg = msg
+                                                if (ok) lote = loteAtual.copy(status = StatusLote.EM_TRANSITO)
                                             }
                                         }
-                                    }
-                                },
-                                    modifier = Modifier.fillMaxWidth().height(44.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = statusCritico),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, statusCritico.copy(alpha = 0.5f)),
-                                    shape = RoundedCornerShape(14.dp)) {
-                                    Text("ENCERRAR LEILAO", fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-                                        fontSize = 12.sp)
+                                    }, modifier = Modifier.fillMaxWidth(), text = "ENCERRAR LEILAO", color = stOrange)
                                 }
                             }
-                        }
 
-                        // ── BOTAO DE COMPRA (para lotes DISPONIVEL) ──
-                        if (loteAtual.status == StatusLote.DISPONIVEL) {
-                            Spacer(Modifier.height(16.dp))
-                            Button(onClick = { mostrarDialog = true },
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = neonGreen),
-                                shape = RoundedCornerShape(14.dp)) {
-                                Text("CONFIRMAR COMPRA", fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
-                                    color = primaryDark)
+                            // Compra
+                            if (loteAtual.status == StatusLote.DISPONIVEL) {
+                                Spacer(Modifier.height(16.dp))
+                                PremiumButton(onClick = { mostrarDialog = true },
+                                    modifier = Modifier.fillMaxWidth(), text = "ADQUIRIR LOTE", color = stGreen)
                             }
+
+                            Spacer(Modifier.height(32.dp))
                         }
                     }
                 }
-
-                // Dialog de confirmacao de compra
-                if (mostrarDialog) {
-                    AlertDialog(onDismissRequest = { mostrarDialog = false },
-                        title = { Text("CONFIRMAR AQUISICAO", fontWeight = FontWeight.Bold, color = textPrimary) },
-                        text = {
-                            Column {
-                                Text("Resumo da aquisicao:", color = textSecondary)
-                                Spacer(Modifier.height(8.dp))
-                                Text("• Mineral: ${loteAtual.nomeMineral}", color = textPrimary)
-                                Text("• Missao: ${loteAtual.missao}", color = textPrimary)
-                                Text("• Peso: ${"%,.1f".format(loteAtual.pesoKg)} kg", color = textPrimary)
-                                Text("• Valor: $ " + "%,.2f".format(loteAtual.precoTotal) + " USD",
-                                    color = goldAccent, fontWeight = FontWeight.Bold)
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = { mostrarDialog = false }) {
-                                Text("COMPRAR", color = neonGreen, fontWeight = FontWeight.Bold)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { mostrarDialog = false }) {
-                                Text("CANCELAR", color = textSecondary)
-                            }
-                        },
-                        containerColor = cardDark, titleContentColor = textPrimary,
-                        textContentColor = textSecondary)
-                }
-
-                // Dialog de lance
-                if (mostrarLanceDialog) {
-                    val idNum = loteAtual.id.toIntOrNull() ?: 0
-                    AlertDialog(onDismissRequest = { mostrarLanceDialog = false },
-                        title = { Text("DAR LANCE", fontWeight = FontWeight.Bold, color = textPrimary) },
-                        text = {
-                            Column {
-                                Text("Lote: ${loteAtual.nomeMineral}", color = textSecondary, fontSize = 13.sp)
-                                Text("Missao: ${loteAtual.missao}", color = textSecondary, fontSize = 13.sp)
-                                Spacer(Modifier.height(4.dp))
-                                Text("Lance minimo: $ " + "%,.2f".format(
-                                    maiorLance?.valor?.plus(1) ?: loteAtual.precoTotal) + " USD",
-                                    color = goldAccent, fontSize = 12.sp)
-                                Spacer(Modifier.height(12.dp))
-                                OutlinedTextField(value = valorLance, onValueChange = { valorLance = it },
-                                    label = { Text("Valor do lance (USD)") },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = accentPurple, unfocusedBorderColor = glassBorder,
-                                        focusedLabelColor = accentPurple, unfocusedLabelColor = textSecondary,
-                                        focusedTextColor = textPrimary, unfocusedTextColor = textPrimary))
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                val valor = valorLance.toDoubleOrNull()
-                                if (valor != null && valor > 0 && UserSession.isLoggedIn) {
-                                    viewModel.criarLance(idNum, UserSession.investidorId, valor) { ok, msg ->
-                                        snackbarMsg = msg
-                                        mostrarLanceDialog = false
-                                        valorLance = ""
-                                    }
-                                } else {
-                                    snackbarMsg = "Valor invalido ou usuario nao logado"
-                                }
-                            }) {
-                                Text("REGISTRAR LANCE", color = accentPurple, fontWeight = FontWeight.Bold)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { mostrarLanceDialog = false }) {
-                                Text("CANCELAR", color = textSecondary)
-                            }
-                        },
-                        containerColor = cardDark, titleContentColor = textPrimary,
-                        textContentColor = textSecondary)
-                }
             }
+
+            // Dialogs
+            if (mostrarDialog) AlertDialog(onDismissRequest = { mostrarDialog = false },
+                title = { Text("CONFIRMAR", fontWeight = FontWeight.Light, color = textPrimary, letterSpacing = 2.sp) },
+                text = { Column {
+                    Text("Resumo da aquisicao:", color = textTertiary, fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("• ${lote!!.nomeMineral} — ${lote!!.missao}", color = textPrimary, fontSize = 13.sp)
+                    Text("• ${"%,.1f".format(lote!!.pesoKg)} kg", color = textPrimary, fontSize = 13.sp)
+                    Text("• $ " + "%,.2f".format(lote!!.precoTotal) + " USD", color = cosmicCyan, fontWeight = FontWeight.Bold)
+                } },
+                confirmButton = { TextButton(onClick = { mostrarDialog = false }) { Text("CONFIRMAR", color = stGreen) }},
+                dismissButton = { TextButton(onClick = { mostrarDialog = false }) { Text("CANCELAR", color = textTertiary) }},
+                containerColor = spaceCard, titleContentColor = textPrimary, textContentColor = textSecondary)
+
+            if (mostrarLanceDialog) AlertDialog(onDismissRequest = { mostrarLanceDialog = false },
+                title = { Text("DAR LANCE", fontWeight = FontWeight.Light, color = textPrimary, letterSpacing = 2.sp) },
+                text = { Column {
+                    Text("Lote: ${lote!!.nomeMineral} — ${lote!!.missao}", color = textTertiary, fontSize = 12.sp)
+                    Text("Minimo: $ " + "%,.2f".format(maiorLance?.valor?.plus(1) ?: lote!!.precoTotal) + " USD",
+                        color = cosmicCyan, fontSize = 12.sp)
+                    Spacer(Modifier.height(12.dp))
+                    PremiumTextField(value = valorLance, onValueChange = { valorLance = it },
+                        label = "Valor (USD)", keyboardType = KeyboardType.Decimal)
+                } },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val valor = valorLance.toDoubleOrNull()
+                        if (valor != null && valor > 0 && UserSession.isLoggedIn) {
+                            viewModel.criarLance(lote!!.id.toIntOrNull() ?: 0, UserSession.investidorId, valor) { ok, msg ->
+                                snackbarMsg = msg; mostrarLanceDialog = false; valorLance = ""
+                            }
+                        } else snackbarMsg = "Valor invalido"
+                    }) { Text("REGISTRAR", color = cosmicViolet) }
+                },
+                dismissButton = { TextButton(onClick = { mostrarLanceDialog = false }) { Text("CANCELAR", color = textTertiary) }},
+                containerColor = spaceCard, titleContentColor = textPrimary, textContentColor = textSecondary)
         }
-    }
-}
-
-@Composable
-private fun DetalheItem(label: String, valor: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label.uppercase(), color = textSecondary, fontSize = 12.sp, letterSpacing = 1.sp)
-        Text(valor, color = textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-private fun statusText(status: StatusLote): String = when (status) {
-    StatusLote.DISPONIVEL -> "DISPONIVEL"
-    StatusLote.EM_LEILAO -> "EM LEILAO"
-    StatusLote.EM_TRANSITO -> "EM TRANSITO"
-    StatusLote.CRITICO -> "CRITICO"
-}
-
-private fun formatarData(iso: String): String {
-    return try {
-        iso.substring(0, 10) + " " + iso.substring(11, 16) + " UTC"
-    } catch (e: Exception) {
-        iso.take(16)
     }
 }
