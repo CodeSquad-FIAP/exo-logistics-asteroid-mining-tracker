@@ -41,6 +41,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
     var mostrarLanceDialog by remember { mutableStateOf(false) }
     var valorLance by remember { mutableStateOf("") }
     var snackbarMsg by remember { mutableStateOf<String?>(null) }
+    var showSuccessPopup by remember { mutableStateOf(false) }
+    var lastAcquiredInfo by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val lances by viewModel.lancesAtuais.collectAsState()
     val maiorLance by viewModel.maiorLance.collectAsState()
@@ -151,8 +153,7 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                                 }
                             }
 
-                            // Leilao
-                            if (loteAtual.status == StatusLote.EM_LEILAO) {
+                            // Leilao - disponivel para todos os lotes
                                 Spacer(Modifier.height(20.dp))
                                 SectionTitle("LEILAO ATIVO")
                                 Spacer(Modifier.height(8.dp))
@@ -216,14 +217,10 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                                         }
                                     }, modifier = Modifier.fillMaxWidth(), text = "ENCERRAR LEILAO", color = stOrange)
                                 }
-                            }
-
-                            // Compra
-                            if (loteAtual.status == StatusLote.DISPONIVEL) {
-                                Spacer(Modifier.height(16.dp))
-                                PremiumButton(onClick = { mostrarDialog = true },
-                                    modifier = Modifier.fillMaxWidth(), text = "ADQUIRIR LOTE", color = stGreen)
-                            }
+                            // Compra - disponivel para todos os lotes
+                            Spacer(Modifier.height(16.dp))
+                            PremiumButton(onClick = { mostrarDialog = true },
+                                modifier = Modifier.fillMaxWidth(), text = "ADQUIRIR LOTE", color = stGreen)
 
                             Spacer(Modifier.height(32.dp))
                         }
@@ -246,7 +243,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     val total = lote!!.precoTotal
                     val mission = lote!!.missao
                     val peso = lote!!.pesoKg
-                    snackbarMsg = "LOTE ADQUIRIDO! $nome ($peso kg) - Missao: $mission - Total: \$ ${"%,.2f".format(total)} USD"
+                    lastAcquiredInfo = "$nome|$peso|$mission|$total"
+                    showSuccessPopup = true
                     lote = lote!!.copy(status = StatusLote.EM_TRANSITO)
                     mostrarDialog = false
                 }) { Text("CONFIRMAR", color = stGreen) }},
