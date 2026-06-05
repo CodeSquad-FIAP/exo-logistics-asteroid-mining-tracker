@@ -7,12 +7,16 @@ class TelemetriaRepository {
         return try {
             val response = api.getUltimasTelemetrias(loteId, qtd)
             if (response.isSuccessful) {
-                Result.success(response.body() ?: emptyList())
+                val dados = response.body() ?: emptyList()
+                println("TelemetriaAPI: lote $loteId retornou ${dados.size} leituras")
+                Result.success(dados)
             } else {
-                Result.success(emptyList())
+                println("TelemetriaAPI: erro ${response.code()} para lote $loteId")
+                Result.failure(Exception("Erro ${response.code()}"))
             }
         } catch (e: Exception) {
-            Result.success(emptyList())
+            println("TelemetriaAPI: excecao ${e.message}")
+            Result.failure(e)
         }
     }
 }

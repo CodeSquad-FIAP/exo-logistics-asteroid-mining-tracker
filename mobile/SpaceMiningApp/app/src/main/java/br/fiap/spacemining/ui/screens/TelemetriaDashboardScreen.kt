@@ -37,14 +37,19 @@ fun TelemetriaDashboardScreen(loteId: String, loteNome: String, onVoltar: () -> 
     val repo = remember { TelemetriaRepository() }
     var leituras by remember { mutableStateOf<List<TelemetriaResponse>>(emptyList()) }
     var isPolling by remember { mutableStateOf(true) }
+    var refreshTrigger by remember { mutableStateOf(0) }
     val idNum = loteId.toIntOrNull() ?: 1
 
     // Polling a cada 3 segundos
-    LaunchedEffect(isPolling) {
+    LaunchedEffect(refreshTrigger) {
+        // Primeira carga imediata
+        val initialResult = repo.getUltimasLeituras(idNum, 20)
+        initialResult.onSuccess { leituras = it }
+
         while (isPolling) {
+            delay(3000)
             val result = repo.getUltimasLeituras(idNum, 20)
             result.onSuccess { leituras = it }
-            delay(3000)
         }
     }
 
@@ -72,15 +77,20 @@ fun TelemetriaDashboardScreen(loteId: String, loteNome: String, onVoltar: () -> 
             Spacer(Modifier.height(20.dp))
 
             if (leituras.isEmpty()) {
-                Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(350.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(color = accentCyan, strokeWidth = 2.dp)
                         Spacer(Modifier.height(12.dp))
                         Text("Aguardando dados do sensor...", color = textSecondary, fontSize = 13.sp)
                         Spacer(Modifier.height(8.dp))
                         Text("Execute o simulador IoT:", color = textSecondary, fontSize = 11.sp)
-                        Text("python iot/sensor_simulator.py --stream --lote $idNum",
+                        Text("python iot/sensor_simulator.py --stream --api http://localhost:5198",
                             color = accentCyan, fontSize = 11.sp)
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = { refreshTrigger++ }, colors = ButtonDefaults.buttonColors(containerColor = accentBlue),
+                            shape = RoundedCornerShape(10.dp)) {
+                            Text("TENTAR NOVAMENTE", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
                     }
                 }
             } else {
