@@ -115,7 +115,7 @@ fun SignUpScreen(navController: NavController) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accentPurple),
+                        colors = ButtonDefaults.buttonColors(containerColor = cosmicViolet),
                         shape = RoundedCornerShape(12.dp),
                         enabled = !isLoading
                     ) {

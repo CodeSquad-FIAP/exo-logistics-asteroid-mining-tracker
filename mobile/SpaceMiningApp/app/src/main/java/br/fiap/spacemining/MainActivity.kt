@@ -9,7 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import br.fiap.spacemining.ui.screens.NavGraph
-import br.fiap.spacemining.ui.theme.primaryDark
+import br.fiap.spacemining.ui.theme.spaceBlack
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = primaryDark
+                color = spaceBlack
             ) {
                 val navController = rememberNavController()
                 NavGraph(navController = navController)
