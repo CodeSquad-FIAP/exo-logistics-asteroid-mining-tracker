@@ -148,6 +148,31 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
 
                         Spacer(Modifier.height(20.dp))
 
+                        // ── TELEMETRIA EM TEMPO REAL ──
+                        Text("TELEMETRIA EM TEMPO REAL", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                            color = accentCyan, letterSpacing = 2.sp)
+                        Spacer(Modifier.height(8.dp))
+
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                             colors = CardDefaults.cardColors(containerColor = cardDark)) {
+                            Row(Modifier.padding(16.dp).fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column {
+                                    Text("Monitoramento ao vivo", color = textPrimary, fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium)
+                                    Text("Temperatura, integridade, altitude", color = textSecondary, fontSize = 12.sp)
+                                }
+                                Button(onClick = { onAbrirDashboard(loteAtual.id, loteAtual.nomeMineral) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = accentCyan),
+                                    shape = RoundedCornerShape(10.dp)) {
+                                    Text("ABRIR DASHBOARD", fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp, color = primaryDark)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+
                         // ── SECAO DE LEILAO ──
                         if (loteAtual.status == StatusLote.EM_LEILAO) {
                             Text("LEILAO ATIVO", fontSize = 16.sp, fontWeight = FontWeight.Bold,
