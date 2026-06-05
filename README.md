@@ -292,13 +292,11 @@ exo-logistics-asteroid-mining-tracker/
 
 **CodeSquad - FIAP**
 
-| RM | Nome | Papel |
-|----|------|-------|
-| — | — | — |
-| — | — | — |
-| — | — | — |
-| — | — | — |
-| — | — | — |
+André Luiz
+Arthur Corrêa
+Kevin Benevides
+Roger Viana
+Yasmin Kimura
 
 ---
 
