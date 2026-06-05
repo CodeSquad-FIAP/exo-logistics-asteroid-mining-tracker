@@ -1,20 +1,61 @@
-# 🚀 Space Mining Platform — Global Solution 2026/1 FIAP
+# 🌌 Stellar Resources — Exo-Logistics & Asteroid Mining Tracker
 
-**Plataforma digital para monitoramento e leilão de recursos minerais extraídos da Lua e de asteroides.** Investidores terrestres compram lotes de Platina (Pt), Hélio-3 (He-3) e Titânio (Ti) enquanto as cargas ainda estão em trânsito orbital rumo à Terra. Sensores IoT monitoram a telemetria dos módulos de carga em tempo real, com alertas automáticos para condições críticas de reentrada atmosférica.
+**Global Solution 2026/1 | 3º Ano Engenharia de Software | FIAP**
+
+> Plataforma full-stack para monitoramento e leilão de recursos minerais extraídos da Lua e de asteroides. Investidores terrestres podem adquirir lotes de Platina, Hélio-3 e Titânio enquanto as cargas ainda estão em trânsito orbital, com telemetria em tempo real dos módulos espaciais.
 
 ---
 
 ## 📋 Índice
 
-- [Pré-requisitos](#pré-requisitos)
-- [Módulos](#módulos)
-  - [1. Banco de Dados (Oracle 11g)](#1-banco-de-dados-oracle-11g)
-  - [2. Backend API (C# ASP.NET Core)](#2-backend-api-c-aspnet-core)
-  - [3. Mobile (Kotlin Jetpack Compose)](#3-mobile-kotlin-jetpack-compose)
-  - [4. IoT Simulator (Python)](#4-iot-simulator-python)
-- [Docker](#docker)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Vídeo Pitch](#vídeo-pitch)
+- [Sobre o Projeto](#-sobre-o-projeto)
+- [Stack Tecnológica](#-stack-tecnológica)
+- [Pré-requisitos](#-pré-requisitos)
+- [Banco de Dados (Oracle 11g)](#1-banco-de-dados-oracle-11g)
+- [Backend API (C# ASP.NET Core)](#2-backend-api-c-aspnet-core)
+- [Mobile (Kotlin Jetpack Compose)](#3-mobile-kotlin-jetpack-compose)
+- [Simulação IoT (Python)](#4-simulação-iot-python)
+- [Segurança](#-segurança)
+- [Docker](#-docker)
+- [Estrutura do Projeto](#-estrutura-do-projeto)
+- [Check-list de Requisitos](#-check-list-de-requisitos)
+- [Integrantes](#-integrantes)
+
+---
+
+## 🚀 Sobre o Projeto
+
+**Stellar Resources** é um MVP de economia espacial que conecta a exploração de recursos em corpos celestes com oportunidades de investimento na Terra.
+
+### Funcionalidades
+
+- **Welcome & Autenticação**: Tela inicial com identidade visual espacial, login com criptografia BCrypt, cadastro e recuperação de senha
+- **Marketplace Interativo**: Catálogo de lotes minerais com filtros por tipo, visualização de preços e status em tempo real
+- **Detalhe do Lote**: Informações completas do mineral, seção de leilão com lances, opção de adquirir lote
+- **Leilão Ativo**: Lances registrados, maior lance destacado, encerramento de leilão
+- **Dashboard de Telemetria**: Gráficos animados de temperatura de reentrada, integridade estrutural e altitude com dados IoT simulados
+- **Simulação IoT**: Script Python que gera dados senoidais de sensores com alertas de condição crítica
+
+### Tema
+
+> **Economia Espacial** — Conectando a exploração de recursos em asteroides e na Lua com oportunidades reais de negócio na Terra, utilizando tecnologia full-stack distribuída e segura.
+
+---
+
+## 🛠️ Stack Tecnológica
+
+| Frente | Tecnologia | Status |
+|--------|-----------|--------|
+| **Banco de Dados** | Oracle 11g — SQL / PL-SQL | ✅ |
+| **Backend API** | C# 10 com ASP.NET Core 8 (.NET 8) + EF Core | ✅ |
+| **Mobile** | Kotlin com Jetpack Compose + Material Design 3 | ✅ |
+| **Simulação IoT** | Python 3.10+ | ✅ |
+| **Segurança** | BCrypt.Net-Next (custo 12) + Data Annotations | ✅ |
+| **Versionamento** | Git + GitHub + Docker | ✅ |
+
+### Tecnologias NÃO utilizadas (conforme requisitos)
+
+❌ MySQL · ❌ MongoDB · ❌ PostgreSQL · ❌ Node.js · ❌ FastAPI · ❌ Flask · ❌ Spring Boot · ❌ Flutter · ❌ React Native
 
 ---
 
@@ -22,180 +63,161 @@
 
 | Módulo | Tecnologia | Versão Mínima |
 |--------|-----------|---------------|
-| Banco de Dados | Oracle 11g Client + SQL*Plus | 11g |
-| Backend API | .NET SDK | 6.0 (compilado com 8.0) |
-| Mobile | Android Studio + Kotlin | Arctic Fox + 1.8 |
+| Banco de Dados | Oracle 11g Client + SQL\*Plus (ou Docker) | 11g |
+| Backend API | .NET SDK | 8.0 |
+| Mobile | Android Studio | Arctic Fox + |
+| Mobile | Kotlin | 1.9+ |
+| Mobile | Gradle | 8.0+ |
 | IoT Simulator | Python | 3.10+ |
+| IoT | pip: requests | — |
 
 ---
 
-## 📦 Módulos
+## 1️⃣ Banco de Dados (Oracle 11g)
 
-### 1. Banco de Dados (Oracle 11g)
+### Modelo Relacional
+
+**5 entidades:** TIPO_MINERIO, INVESTIDOR, MISSAO, LOTE, TELEMETRIA
+
+- Relacionamentos com chaves estrangeiras e constraints de integridade
+- Sequences Oracle para geração de IDs (sem AUTO_INCREMENT)
+- Triggers para inserção automática de IDs
+- Procedure PRC_MONITORAR_TEMPERATURA para alertas críticos (> 1650°C)
+- 5 consultas SQL comentadas com regras de negócio
+
+### Execução
 
 ```bash
-# 1. Conectar ao Oracle XE
+# Opção 1 — Docker (recomendado)
+docker run -d --name oracle-xe -p 1521:1521 -e ORACLE_PASSWORD="$ORACLE_PASSWORD" gvenzl/oracle-xe:11g
+
+# Opção 2 — Docker Compose
+docker-compose up -d oracle-db
+
+# Conectar e executar script
 sqlplus system/"$ORACLE_PASSWORD"@localhost:1521/XE
-
-# 2. Executar o script completo
 @database/database.sql
-
-# 3. Verificar as tabelas criadas
-SELECT TABLE_NAME FROM USER_TABLES;
-
-# 4. Verificar os dados inseridos
-SELECT * FROM TIPO_MINERIO;
-
-# 5. Testar a procedure de status crítico
-EXEC ATUALIZA_STATUS_CRITICO(1, 1700);
 ```
-
-**Tabelas:** `TIPO_MINERIO`, `INVESTIDOR`, `MISSAO`, `LOTE`, `TELEMETRIA`
-
-**Status:** `DISPONIVEL`, `EM_TRANSITO`, `ENTREGUE`, `CANCELADO`, `CRITICO`
 
 ---
 
-### 2. Backend API (C# ASP.NET Core)
+## 2️⃣ Backend API (C# ASP.NET Core)
 
-```bash
-# 1. Navegar até o diretório da API
-cd backend/SpaceMiningAPI
+### Arquitetura em Camadas
 
-# 2. Restaurar pacotes NuGet
-dotnet restore
+Controllers → Services → Repositories → Data (EF Core) → Oracle 11g
 
-# 3. Compilar o projeto
-dotnet build
+### Endpoints
 
-# 4. Executar a API (Oracle deve estar rodando)
-set ORACLE_CONN_STRING="User Id=system;Password=$ORACLE_PASSWORD;Data Source=localhost:1521/XE;"
-dotnet run
-
-# 5. Acessar o Swagger
-# http://localhost:5000/swagger
-```
-
-**Endpoints:**
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/api/lotes` | Listar lotes (filtros: `?status=&minerio=`) |
-| GET | `/api/lotes/{id}` | Detalhe do lote |
-| POST | `/api/lotes` | Criar lote |
-| PUT | `/api/lotes/{id}` | Atualizar lote |
-| DELETE | `/api/lotes/{id}` | Remover lote (só DISPONIVEL) |
-| POST | `/api/auth/register` | Registrar investidor |
-| POST | `/api/auth/login` | Autenticar |
-| POST | `/api/telemetria` | Receber leitura IoT |
+| GET | /api/lotes | Listar lotes (filtros: ?status=&minerio=) |
+| GET | /api/lotes/{id} | Detalhe do lote |
+| POST | /api/lotes | Criar novo lote |
+| PUT | /api/lotes/{id} | Atualizar lote |
+| DELETE | /api/lotes/{id} | Remover lote (apenas DISPONIVEL) |
+| POST | /api/auth/register | Registrar investidor (BCrypt hash) |
+| POST | /api/auth/login | Autenticar |
+| POST | /api/telemetria | Receber leitura de sensor IoT |
 
----
-
-### 3. Mobile (Kotlin Jetpack Compose)
+### Execução
 
 ```bash
-# 1. Abrir o projeto no Android Studio
-# File → Open → mobile/SpaceMiningApp
-
-# 2. Sincronizar o Gradle
-# File → Sync Project with Gradle Files
-
-# 3. Conectar um dispositivo ou abrir emulador
-# Tools → Device Manager
-
-# 4. Executar o app
-# Run → Run 'app' (Shift+F10)
-
-# 5. Navegar: Login → Mercado Espacial → Detalhe do Lote
+cd backend
+dotnet restore
+dotnet build
+dotnet run
+# API em: http://localhost:5002/swagger
 ```
 
-**Telas:** Login → Marketplace (com filtros) → Detalhe do Lote (com compra)
+---
+
+## 3️⃣ Mobile (Kotlin Jetpack Compose)
+
+### Telas Implementadas (7 telas)
+
+| Tela | Funcionalidades |
+|------|----------------|
+| **Welcome** | Branding espacial, acesso ao login ou cadastro |
+| **Login** | Autenticação com credenciais, fallback offline |
+| **Cadastro** | Criar conta com validação |
+| **Esqueci Senha** | Recuperação de senha |
+| **Marketplace** | Catálogo de lotes com filtros por tipo mineral |
+| **Detalhe do Lote** | Comprar lote, dar lance em leilão, acessar dashboard |
+| **Telemetria Dashboard** | Gráficos animados de temperatura, integridade, altitude |
+
+### Fluxo de Navegação
+
+```
+Welcome → Login → Marketplace → Detalhe do Lote → Telemetria Dashboard
+       → Cadastro
+       → Esqueci Senha
+```
+
+### Execução
+
+```bash
+# Abrir no Android Studio: File → Open → mobile/SpaceMiningApp
+# Sync Gradle: File → Sync Project with Gradle Files
+# Conectar dispositivo ou usar emulador
+# Run → Run 'app' (Shift+F10)
+```
+
+> **Nota:** O app funciona em modo offline com dados mockados. A conexão com a API é automática quando o backend está disponível.
 
 ---
 
-### 4. IoT Simulator (Python)
+## 4️⃣ Simulação IoT (Python)
+
+### Funcionamento
+
+O sensor_simulator.py gera dados de telemetria para módulos de carga espacial:
+
+| Sensor | Faixa | Alerta |
+|--------|-------|--------|
+| 🌡️ Temperatura | 800°C - 1800°C | CRÍTICO > 1650°C |
+| 🔧 Integridade Estrutural | 0% - 100% | CRÍTICO < 30% |
+| 📏 Altitude | 0 - 400 km | Monitoramento contínuo |
+
+### Execução
 
 ```bash
-# 1. Instalar dependências
 pip install requests
 
-# 2. Executar o simulador (modo rápido — sem sleep)
+# Modo rápido (sem delay)
 python iot/sensor_simulator.py --fast
 
-# 3. Executar conectado à API real
-python iot/sensor_simulator.py --api-url http://localhost:5000 --lote-id LOT-001
+# Com conexão à API
+python iot/sensor_simulator.py --api http://localhost:5002
 
-# 4. Analisar dados gerados
+# Análise dos dados
 python iot/data_analysis.py
-
-# 5. Ver relatório gerado
-cat iot/relatorio_telemetria.txt
 ```
+
+---
+
+## 🔒 Segurança
+
+| Prática | Implementação |
+|---------|--------------|
+| Hash de Senhas | BCrypt.Net-Next com custo 12 |
+| Validação de Entrada | Data Annotations em todos os DTOs |
+| ModelState.IsValid | Verificação em todos os POST/PUT |
+| Proteção SQL Injection | LINQ parametrizado |
+| Exception Middleware | Tratamento centralizado de erros |
+| OWASP ZAP | Documento docs/seguranca.md com guia |
 
 ---
 
 ## 🐳 Docker
 
-### Dockerfile — API
-
-```dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /app
-COPY backend/SpaceMiningAPI/SpaceMiningAPI.csproj .
-RUN dotnet restore
-COPY backend/SpaceMiningAPI/ .
-RUN dotnet publish -c Release -o out
-
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
-WORKDIR /app
-COPY --from=build /app/out .
-ENV ORACLE_CONN_STRING="User Id=system;Password=$ORACLE_PASSWORD;Data Source=oracle-db:1521/XE;"
-EXPOSE 80
-ENTRYPOINT ["dotnet", "SpaceMiningAPI.dll"]
-```
-
-### docker-compose.yml
-
-```yaml
-version: '3.8'
-
-services:
-  oracle-db:
-    image: gvenzl/oracle-xe:11g
-    container_name: oracle-xe
-    environment:
-      ORACLE_PASSWORD: oracle
-    ports:
-      - "1521:1521"
-    volumes:
-      - oracle-data:/opt/oracle/oradata
-      - ./database:/docker-entrypoint-initdb.d
-
-  spacemining-api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: spacemining-api
-    ports:
-      - "5000:80"
-    environment:
-      ORACLE_CONN_STRING: "User Id=system;Password=$ORACLE_PASSWORD;Data Source=oracle-db:1521/XE;"
-    depends_on:
-      - oracle-db
-
-volumes:
-  oracle-data:
-```
-
 ```bash
 # Subir toda a stack
 docker-compose up -d
 
-# Verificar logs
-docker-compose logs -f
+# API em: http://localhost:5002/swagger
 
-# API disponível em: http://localhost:5000/swagger
-
-# Parar tudo
+# Parar
 docker-compose down
 ```
 
@@ -204,7 +226,7 @@ docker-compose down
 ## 📁 Estrutura do Projeto
 
 ```
-GlobalSolution2026/
+exo-logistics-asteroid-mining-tracker/
 ├── README.md
 ├── AGENTS.md
 ├── integrantes.txt
@@ -212,54 +234,71 @@ GlobalSolution2026/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── database/
-│   └── database.sql              # Oracle 11g: tables, sequences, triggers, data, procedures
+│   └── database.sql
 ├── backend/
-│   └── SpaceMiningAPI/            # ASP.NET Core 8 (C# 10)
-│       ├── Controllers/           # Lote, Auth, Telemetria
-│       ├── Services/              # Regras de negócio
-│       ├── Repositories/          # Acesso a dados
-│       ├── Models/                # Entidades
-│       ├── DTOs/                  # Request/Response (com Data Annotations)
-│       ├── Data/                  # AppDbContext (EF Core Oracle)
-│       ├── Middleware/            # Error handling global
-│       └── Program.cs             # DI, Swagger, Config
+│   ├── Controllers/     # Lote, Auth, Telemetria
+│   ├── Services/        # Regras de negócio
+│   ├── Repositories/    # Acesso a dados
+│   ├── Models/          # Entidades
+│   ├── DTOs/            # Request/Response
+│   ├── Data/            # AppDbContext
+│   ├── Middleware/      # Error handling
+│   └── Program.cs
 ├── mobile/
-│   └── SpaceMiningApp/            # Kotlin Jetpack Compose
+│   └── SpaceMiningApp/
 │       └── app/src/main/java/br/fiap/spacemining/
-│           ├── data/MockData.kt
-│           ├── ui/theme/Color.kt
-│           ├── ui/components/LoteCard.kt
-│           ├── ui/screens/{Login,Marketplace,LoteDetalhe,NavGraph}.kt
-│           └── viewmodel/MarketplaceViewModel.kt
+│           ├── data/           # Modelos, MockData, API
+│           ├── ui/theme/       # Cores espaciais
+│           ├── ui/components/  # GlassCard, SpaceBackground
+│           ├── ui/screens/     # 7 telas
+│           └── viewmodel/      # MarketplaceViewModel
 ├── iot/
-│   ├── sensor_simulator.py        # Simulador de telemetria
-│   ├── data_analysis.py           # Analisador de dados
-│   └── leituras.json              # Dados gerados (gitignored)
+│   ├── sensor_simulator.py
+│   └── data_analysis.py
 └── docs/
-    ├── plano_de_testes.md         # 5 casos: CT01-CT05
-    ├── seguranca.md               # OWASP + BCrypt + ZAP
-    └── GlobalSolution_Documentacao.md  # Documentação completa para PDF
+    ├── plano_de_testes.md
+    ├── seguranca.md
+    └── GlobalSolution_Documentacao.md
 ```
+
+---
+
+## ✅ Check-list de Requisitos
+
+| # | Requisito | Status |
+|---|-----------|--------|
+| 1️⃣ | Banco Oracle 11g - 5 tabelas, sequences, triggers, FKs, procedures | ✅ |
+| 1️⃣ | Diagrama ER e consultas SQL | ✅ |
+| 2️⃣ | API RESTful C# ASP.NET - 8 endpoints, camadas C/S/R | ✅ |
+| 2️⃣ | Documentação Swagger | ✅ |
+| 3️⃣ | Plano de Testes - 5 casos (CT01-CT05) | ✅ |
+| 4️⃣ | Mobile - 7 telas, Jetpack Compose, MD3, mockado | ✅ |
+| 5️⃣ | Segurança - BCrypt custo 12, validação, anti SQLi | ✅ |
+| 6️⃣ | IoT - sensor_simulator.py + dashboard telemetria | ✅ |
+| 📦 | Código completo + README + Docker | ✅ |
+| 🚫 | Nenhuma tecnologia proibida utilizada | ✅ |
 
 ---
 
 ## 🎥 Vídeo Pitch
 
-**VIDEO PITCH:** https://youtube.com/SEU_LINK_AQUI
+**Link:** [INSERIR LINK DO VÍDEO PITCH AQUI]
 
-> *Substitua o link acima pelo URL do vídeo pitch de 3 minutos na plataforma FIAP.*
+> Vídeo de até 3 minutos demonstrando o protótipo e explicando a solução.
 
 ---
 
 ## 👥 Integrantes
 
-```
-Integrante 1 — RM: XXXXXX — Nome Completo
-Integrante 2 — RM: XXXXXX — Nome Completo
-Integrante 3 — RM: XXXXXX — Nome Completo
-Integrante 4 — RM: XXXXXX — Nome Completo
-Integrante 5 — RM: XXXXXX — Nome Completo
-```
+**CodeSquad - FIAP**
+
+| RM | Nome | Papel |
+|----|------|-------|
+| — | — | — |
+| — | — | — |
+| — | — | — |
+| — | — | — |
+| — | — | — |
 
 ---
 
@@ -267,4 +306,11 @@ Integrante 5 — RM: XXXXXX — Nome Completo
 
 **09/06/2026 às 23h55** — Plataforma FIAP
 
-Formato: `.zip` com todo o código + `docs/` + `README.md` + `integrantes.txt`
+**Formato:** .zip com todo o código + docs/ + README.md + integrantes.txt
+
+---
+
+<div align="center">
+  <p><strong>CodeSquad - FIAP</strong> · Global Solution 2026/1</p>
+  <p>3º Ano · Engenharia de Software</p>
+</div>
