@@ -262,9 +262,13 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                 confirmButton = {
                     TextButton(onClick = {
                         val valor = valorLance.toDoubleOrNull()
-                        if (valor != null && valor > 0 && UserSession.isLoggedIn) {
-                            viewModel.criarLance(lote!!.id.toIntOrNull() ?: 0, UserSession.investidorId, valor) { ok, msg ->
-                                snackbarMsg = msg; mostrarLanceDialog = false; valorLance = ""
+                        if (valor != null && valor > 0) {
+                            if (!UserSession.isLoggedIn) {
+                                snackbarMsg = "Faca login para dar lances"
+                            } else {
+                                viewModel.criarLance(1, UserSession.investidorId, valor) { ok, msg ->
+                                    snackbarMsg = msg; mostrarLanceDialog = false; valorLance = ""
+                                }
                             }
                         } else snackbarMsg = "Valor invalido"
                     }) { Text("REGISTRAR", color = cosmicViolet) }

@@ -11,9 +11,9 @@ object MockData {
 
     val lotes = listOf(
         Lote("LOT-001", "Platina", "Metal Precioso", 150.0, 28500.0,
-             "Artemis Cargo III", StatusLote.EM_LEILAO, "15/07/2026"),
+             "Artemis Cargo III", StatusLote.DISPONIVEL, "15/07/2026"),
         Lote("LOT-002", "Platina", "Metal Precioso", 220.0, 28500.0,
-             "Luna Mining Alpha", StatusLote.DISPONIVEL, "22/08/2026"),
+             "Luna Mining Alpha", StatusLote.EM_LEILAO, "22/08/2026"),
         Lote("LOT-003", "Helio-3", "Combustível", 5000.0, 1200.0,
              "Asteroid Belt Beta", StatusLote.EM_TRANSITO, "10/09/2026"),
         Lote("LOT-004", "Helio-3", "Combustível", 3200.0, 1200.0,
