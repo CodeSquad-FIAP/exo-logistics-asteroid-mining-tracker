@@ -168,7 +168,7 @@ private fun IntegridadeCard(leitura: TelemetriaResponse, modifier: Modifier) {
         else -> neonGreen
     }
 
-    Card(modifier.shape(RoundedCornerShape(16.dp)), colors = CardDefaults.cardColors(containerColor = cardDark)) {
+    Card(modifier = modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = cardDark)) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("INTEGRIDADE", fontSize = 10.sp, color = textSecondary, letterSpacing = 1.sp)
             Spacer(Modifier.height(12.dp))
@@ -196,7 +196,7 @@ private fun AltitudeCard(leitura: TelemetriaResponse, modifier: Modifier) {
     val animAlt by animateFloatAsState(targetValue = max(0f, min(altMax, altitude)),
         animationSpec = tween(500), label = "altitude")
 
-    Card(modifier.shape(RoundedCornerShape(16.dp)), colors = CardDefaults.cardColors(containerColor = cardDark)) {
+    Card(modifier = modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = cardDark)) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("ALTITUDE", fontSize = 10.sp, color = textSecondary, letterSpacing = 1.sp)
             Spacer(Modifier.height(12.dp))
