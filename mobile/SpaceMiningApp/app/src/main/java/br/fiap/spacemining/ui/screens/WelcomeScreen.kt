@@ -82,7 +82,7 @@ fun WelcomeScreen(navController: NavController) {
 
             Spacer(Modifier.height(24.dp))
 
-            Text("Global Solution 2026/1 — FIAP",
+            Text("CodeSquad - FIAP",
                 fontSize = 10.sp, color = textTertiary,
                 letterSpacing = 2.sp)
         }

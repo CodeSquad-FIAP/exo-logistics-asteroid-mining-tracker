@@ -67,8 +67,12 @@ fun MarketplaceScreen(navController: NavController,
 
             when {
                 isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = cosmicBlue, strokeWidth = 2.dp,
-                        modifier = Modifier.size(28.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = cosmicBlue, strokeWidth = 2.dp,
+                            modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text("Carregando...", color = textTertiary, fontSize = 12.sp)
+                    }
                 }
                 errorMessage != null && lotes.isEmpty() -> Box(Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center) {
