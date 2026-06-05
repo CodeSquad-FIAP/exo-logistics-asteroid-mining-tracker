@@ -1,5 +1,7 @@
 package br.fiap.spacemining.data
 
+import br.fiap.spacemining.data.api.TelemetriaResponse
+
 object MockData {
     val missoes = listOf(
         Missao("ART-001", "Artemis Cargo III", "Lua", "Em andamento"),
