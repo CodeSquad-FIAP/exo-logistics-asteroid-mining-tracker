@@ -45,6 +45,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
     var lastAcquiredInfo by remember { mutableStateOf("") }
     var showLancePopup by remember { mutableStateOf(false) }
     var lastLanceInfo by remember { mutableStateOf("") }
+    var showEncerrarPopup by remember { mutableStateOf(false) }
+    var encerrarMsg by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val lances by viewModel.lancesAtuais.collectAsState()
     val maiorLance by viewModel.maiorLance.collectAsState()
@@ -212,7 +214,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                                     Spacer(Modifier.height(8.dp))
                                     GlassOutlinedButton(onClick = {
                                         viewModel.finalizarLeilao(2) { ok, msg ->
-                                            snackbarMsg = msg
+                                            encerrarMsg = msg
+                                            showEncerrarPopup = true
                                             if (ok) lote = loteAtual.copy(status = StatusLote.EM_TRANSITO)
                                         }
                                     }, modifier = Modifier.fillMaxWidth(), text = "ENCERRAR LEILAO", color = stOrange)
@@ -312,10 +315,10 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     title = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                             Spacer(Modifier.height(8.dp))
-                            Text("\u2714", fontSize = 36.sp)
+                            Text("LANCE", fontSize = 36.sp, color = cosmicViolet)
                             Spacer(Modifier.height(8.dp))
                             Text("LANCE REGISTRADO!",
-                                fontWeight = FontWeight.Light, color = stGreen,
+                                fontWeight = FontWeight.Light, color = cosmicViolet,
                                 letterSpacing = 2.sp, fontSize = 18.sp)
                         }
                     },
@@ -337,6 +340,45 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     confirmButton = {
                         Button(
                             onClick = { showLancePopup = false },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = cosmicViolet)
+                        ) {
+                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp, fontSize = 13.sp)
+                        }
+                    }
+                )
+            }
+            // ── Encerrar Leilao Popup ──
+            if (showEncerrarPopup) {
+                AlertDialog(
+                    onDismissRequest = { showEncerrarPopup = false },
+                    containerColor = spaceCard,
+                    shape = RoundedCornerShape(24.dp),
+                    title = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text("\u2705", fontSize = 36.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text("LEILAO ENCERRADO!",
+                                fontWeight = FontWeight.Light, color = stGreen,
+                                letterSpacing = 2.sp, fontSize = 18.sp)
+                        }
+                    },
+                    text = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(encerrarMsg, color = textSecondary, fontSize = 13.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Surface(shape = RoundedCornerShape(6.dp), color = stYellow.copy(alpha = 0.12f)) {
+                                Text("EM TRANSITO", fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                                    color = stYellow, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showEncerrarPopup = false },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = stGreen)
@@ -346,6 +388,7 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     }
                 )
             }
+
 
             if (mostrarLanceDialog) AlertDialog(onDismissRequest = { mostrarLanceDialog = false },
                 title = { Text("DAR LANCE", fontWeight = FontWeight.Light, color = textPrimary, letterSpacing = 2.sp) },
