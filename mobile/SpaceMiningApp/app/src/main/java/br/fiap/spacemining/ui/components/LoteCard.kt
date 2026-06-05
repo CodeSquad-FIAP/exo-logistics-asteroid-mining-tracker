@@ -1,5 +1,6 @@
 package br.fiap.spacemining.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -30,7 +31,7 @@ fun LoteCard(lote: Lote, onClick: () -> Unit) {
     }
 
     GlassCard(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).clickable { onClick() },
         borderColor = glassBorderAccent,
         gradient = listOf(spaceCard, spaceCardLight)
     ) {
