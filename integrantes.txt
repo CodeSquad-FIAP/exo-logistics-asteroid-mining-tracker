@@ -1,5 +1,12 @@
-Integrante 1 — RM: XXXXXX — Nome Completo
-Integrante 2 — RM: XXXXXX — Nome Completo
-Integrante 3 — RM: XXXXXX — Nome Completo
-Integrante 4 — RM: XXXXXX — Nome Completo
-Integrante 5 — RM: XXXXXX — Nome Completo
+=== Space Mining Platform ===
+Global Solution 2026/1 - 3o Ano Engenharia de Software
+FIAP
+
+Link do Video Pitch: <INSERIR LINK AQUI>
+
+Integrantes:
+- RM: XXXXXX | Nome: <Nome do integrante 1>
+- RM: XXXXXX | Nome: <Nome do integrante 2>
+- RM: XXXXXX | Nome: <Nome do integrante 3>
+- RM: XXXXXX | Nome: <Nome do integrante 4>
+- RM: XXXXXX | Nome: <Nome do integrante 5>
