@@ -312,10 +312,10 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     title = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                             Spacer(Modifier.height(8.dp))
-                            Text("LANCE", fontSize = 36.sp, color = cosmicViolet)
+                            Text("\u2714", fontSize = 36.sp)
                             Spacer(Modifier.height(8.dp))
                             Text("LANCE REGISTRADO!",
-                                fontWeight = FontWeight.Light, color = cosmicViolet,
+                                fontWeight = FontWeight.Light, color = stGreen,
                                 letterSpacing = 2.sp, fontSize = 18.sp)
                         }
                     },
@@ -337,11 +337,11 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     confirmButton = {
                         Button(
                             onClick = { showLancePopup = false },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = cosmicViolet)
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = stGreen)
                         ) {
-                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp, fontSize = 13.sp)
+                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp)
                         }
                     }
                 )

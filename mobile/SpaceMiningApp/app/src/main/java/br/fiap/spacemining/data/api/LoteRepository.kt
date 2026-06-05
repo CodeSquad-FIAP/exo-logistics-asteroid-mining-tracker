@@ -28,8 +28,8 @@ class LoteRepository {
             val filtrados = when {
                 minerio != null -> MockData.lotes.filter {
                     it.nomeMineral.equals(minerio, ignoreCase = true) ||
-                    it.nomeMineral.contains(minerio.replace("-", "é"), ignoreCase = true) ||
-                    it.nomeMineral.contains(minerio.replace("-", "â"), ignoreCase = true)
+                    it.nomeMineral.equals(minerio.replace("Titanio", "Titânio"), ignoreCase = true) ||
+                    it.nomeMineral.equals(minerio.replace("Helio-3", "Hélio-3"), ignoreCase = true)
                 }
                 else -> MockData.lotes
             }
