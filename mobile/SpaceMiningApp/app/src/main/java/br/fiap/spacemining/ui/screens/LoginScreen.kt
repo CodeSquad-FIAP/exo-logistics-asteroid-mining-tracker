@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import br.fiap.spacemining.data.UserSession
 import br.fiap.spacemining.data.api.AuthRepository
 import br.fiap.spacemining.ui.theme.*
 import kotlinx.coroutines.launch
@@ -88,7 +89,8 @@ fun LoginScreen(navController: NavController) {
                                     val result = repository.login(email, senha)
                                     isLoading = false
                                     result.fold(
-                                        onSuccess = {
+                                        onSuccess = { auth ->
+                                            UserSession.login(auth.id, auth.email, auth.nome)
                                             navController.navigate("marketplace") {
                                                 popUpTo("welcome") { inclusive = true }
                                             }

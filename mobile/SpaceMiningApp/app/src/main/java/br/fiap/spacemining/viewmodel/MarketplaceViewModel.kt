@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.fiap.spacemining.data.Lote
 import br.fiap.spacemining.data.MockData
+import br.fiap.spacemining.data.api.LanceRepository
+import br.fiap.spacemining.data.api.LanceResponse
 import br.fiap.spacemining.data.api.LoteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,6 +89,51 @@ class MarketplaceViewModel : ViewModel() {
             } else {
                 // Fallback MockData para IDs tipo "LOT-001"
                 onResult(MockData.lotes.find { it.id == id })
+            }
+        }
+    }
+
+    // ── Leilao ──
+
+    private val lanceRepo = LanceRepository()
+
+    private val _lancesAtuais = MutableStateFlow<List<LanceResponse>>(emptyList())
+    val lancesAtuais: StateFlow<List<LanceResponse>> = _lancesAtuais.asStateFlow()
+
+    private val _maiorLance = MutableStateFlow<LanceResponse?>(null)
+    val maiorLance: StateFlow<LanceResponse?> = _maiorLance.asStateFlow()
+
+    fun carregarLances(loteId: Int) {
+        viewModelScope.launch {
+            val result = lanceRepo.getLancesPorLote(loteId)
+            result.onSuccess { lances ->
+                _lancesAtuais.value = lances
+                _maiorLance.value = lances.firstOrNull()
+            }
+            // Se falhar, maiorLance fica null (sem lances)
+        }
+    }
+
+    fun criarLance(loteId: Int, investidorId: Int, valor: Double, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val result = lanceRepo.criarLance(loteId, investidorId, valor)
+            result.onSuccess {
+                carregarLances(loteId) // recarrega lances
+                onResult(true, "Lance de R$ ${"%,.2f".format(valor)} registrado com sucesso!")
+            }.onFailure { e ->
+                onResult(false, e.message ?: "Erro ao registrar lance")
+            }
+        }
+    }
+
+    fun finalizarLeilao(loteId: Int, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val result = lanceRepo.finalizarLeilao(loteId)
+            result.onSuccess {
+                carregarLotes() // recarrega lista de lotes
+                onResult(true, "Leilao finalizado! Vencedor: ${it.vencedor?.nomeInvestidor ?: "desconhecido"}")
+            }.onFailure { e ->
+                onResult(false, e.message ?: "Erro ao finalizar leilao")
             }
         }
     }

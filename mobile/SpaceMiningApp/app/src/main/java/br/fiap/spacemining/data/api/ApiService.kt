@@ -6,6 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Path
 
 interface ApiService {
     @POST("/api/auth/register")
@@ -29,4 +30,18 @@ interface ApiService {
     suspend fun getLoteById(
         @Path("id") id: Int
     ): Response<LoteResponse>
+
+    // ── Lances / Leilao ──
+
+    @POST("/api/lances")
+    suspend fun criarLance(@Body request: LanceRequest): Response<LanceResponse>
+
+    @GET("/api/lances/lote/{loteId}")
+    suspend fun getLancesPorLote(@Path("loteId") loteId: Int): Response<List<LanceResponse>>
+
+    @GET("/api/lances/lote/{loteId}/maior")
+    suspend fun getMaiorLance(@Path("loteId") loteId: Int): Response<LanceWrapper>
+
+    @POST("/api/lances/finalizar/{loteId}")
+    suspend fun finalizarLeilao(@Path("loteId") loteId: Int): Response<FinalizarResponse>
 }

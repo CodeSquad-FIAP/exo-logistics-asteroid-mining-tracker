@@ -20,6 +20,7 @@ import br.fiap.spacemining.ui.theme.*
 fun LoteCard(lote: Lote, onClick: () -> Unit) {
     val statusColor = when (lote.status) {
         StatusLote.DISPONIVEL -> statusDisponivel
+        StatusLote.EM_LEILAO -> accentPurple
         StatusLote.EM_TRANSITO -> statusTransito
         StatusLote.CRITICO -> statusCritico
     }

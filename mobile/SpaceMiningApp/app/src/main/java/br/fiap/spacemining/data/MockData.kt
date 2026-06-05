@@ -25,7 +25,7 @@ object MockData {
 
 data class Missao(val id: String, val nome: String, val destino: String, val status: String)
 
-enum class StatusLote { DISPONIVEL, EM_TRANSITO, CRITICO }
+enum class StatusLote { DISPONIVEL, EM_LEILAO, EM_TRANSITO, CRITICO }
 
 data class Lote(
     val id: String, val nomeMineral: String, val tipo: String,

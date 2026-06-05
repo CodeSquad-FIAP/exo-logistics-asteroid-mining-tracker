@@ -38,6 +38,7 @@ data class LoteResponse(
         missao = nomeMissao ?: "Missão desconhecida",
         status = when (statusLote) {
             "DISPONIVEL" -> StatusLote.DISPONIVEL
+            "EM_LEILAO" -> StatusLote.EM_LEILAO
             "EM_TRANSITO" -> StatusLote.EM_TRANSITO
             "CRITICO" -> StatusLote.CRITICO
             else -> StatusLote.DISPONIVEL
