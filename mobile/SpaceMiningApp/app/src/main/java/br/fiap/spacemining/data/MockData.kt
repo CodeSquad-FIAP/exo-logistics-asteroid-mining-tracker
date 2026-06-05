@@ -1,5 +1,7 @@
 package br.fiap.spacemining.data
 
+import br.fiap.spacemining.data.api.TelemetriaResponse
+
 object MockData {
     val missoes = listOf(
         Missao("ART-001", "Artemis Cargo III", "Lua", "Em andamento"),
@@ -9,7 +11,7 @@ object MockData {
 
     val lotes = listOf(
         Lote("LOT-001", "Platina", "Metal Precioso", 150.0, 28500.0,
-             "Artemis Cargo III", StatusLote.DISPONIVEL, "15/07/2026"),
+             "Artemis Cargo III", StatusLote.EM_LEILAO, "15/07/2026"),
         Lote("LOT-002", "Platina", "Metal Precioso", 220.0, 28500.0,
              "Luna Mining Alpha", StatusLote.DISPONIVEL, "22/08/2026"),
         Lote("LOT-003", "Helio-3", "Combustível", 5000.0, 1200.0,
@@ -33,4 +35,32 @@ data class Lote(
     val status: StatusLote, val dataEstimada: String
 ) {
     val precoTotal: Double get() = pesoKg * precoPorKg
+}
+
+
+import br.fiap.spacemining.data.api.TelemetriaResponse
+
+object MockTelemetria {
+    fun getLeituras(loteId: Int): List<TelemetriaResponse> {
+        val baseTemp = when (loteId) { 1 -> 1250.0; 2 -> 1100.0; 3 -> 1480.0; 4 -> 1350.0; 5 -> 1700.0; else -> 1000.0 }
+        return (1..20).map { i ->
+            val t = baseTemp + kotlin.random.Random.nextDouble(-50.0, 80.0)
+            val integridade = 100.0 - kotlin.random.Random.nextDouble(0.0, 30.0)
+            val alt = 400.0 - i * 18.0 + kotlin.random.Random.nextDouble(-10.0, 10.0)
+            val status = when {
+                t > 1650 -> "CRITICO"
+                t > 1400 -> "ATENCAO"
+                else -> "NOMINAL"
+            }
+            TelemetriaResponse(
+                id = i,
+                idLote = loteId,
+                temperaturaCelsius = t,
+                integridadeEstruturalPct = integridade,
+                altitudeKm = maxOf(0.0, alt),
+                statusSensor = status,
+                dtLeitura = "2026-06-${"%02d".format(10 + i / 5)}T${"%02d".format(8 + i / 3)}:${"%02d".format(i * 3 % 60)}:00"
+            )
+        }
+    }
 }

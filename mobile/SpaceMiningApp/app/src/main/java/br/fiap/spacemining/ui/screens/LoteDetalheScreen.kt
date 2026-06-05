@@ -241,7 +241,11 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     Text("• ${"%,.1f".format(lote!!.pesoKg)} kg", color = textPrimary, fontSize = 13.sp)
                     Text("• $ " + "%,.2f".format(lote!!.precoTotal) + " USD", color = cosmicCyan, fontWeight = FontWeight.Bold)
                 } },
-                confirmButton = { TextButton(onClick = { mostrarDialog = false }) { Text("CONFIRMAR", color = stGreen) }},
+                confirmButton = { TextButton(onClick = {
+                    snackbarMsg = "Lote ${lote!!.nomeMineral} adquirido por \$ ${"%,.2f".format(lote!!.precoTotal)} USD"
+                    lote = lote!!.copy(status = StatusLote.EM_TRANSITO)
+                    mostrarDialog = false
+                }) { Text("CONFIRMAR", color = stGreen) }},
                 dismissButton = { TextButton(onClick = { mostrarDialog = false }) { Text("CANCELAR", color = textTertiary) }},
                 containerColor = spaceCard, titleContentColor = textPrimary, textContentColor = textSecondary)
 

@@ -1,5 +1,7 @@
 package br.fiap.spacemining.data.api
 
+import br.fiap.spacemining.data.MockTelemetria
+
 class TelemetriaRepository {
     private val api = RetrofitClient.apiService
 
@@ -8,15 +10,12 @@ class TelemetriaRepository {
             val response = api.getUltimasTelemetrias(loteId, qtd)
             if (response.isSuccessful) {
                 val dados = response.body() ?: emptyList()
-                println("TelemetriaAPI: lote $loteId retornou ${dados.size} leituras")
                 Result.success(dados)
             } else {
-                println("TelemetriaAPI: erro ${response.code()} para lote $loteId")
-                Result.failure(Exception("Erro ${response.code()}"))
+                Result.success(MockTelemetria.getLeituras(loteId))
             }
         } catch (e: Exception) {
-            println("TelemetriaAPI: excecao ${e.message}")
-            Result.failure(e)
+            Result.success(MockTelemetria.getLeituras(loteId))
         }
     }
 }

@@ -38,6 +38,7 @@ fun MarketplaceScreen(navController: NavController,
             hasLoaded = true
         }
     }
+
     var filtroAtivo by remember { mutableStateOf("Todos") }
     val filtros = listOf("Todos", "Platina", "Helio-3", "Titanio")
     var showContent by remember { mutableStateOf(false) }
@@ -46,59 +47,61 @@ fun MarketplaceScreen(navController: NavController,
     val fadeAnim by animateFloatAsState(targetValue = if (showContent) 1f else 0f,
         animationSpec = tween(600), label = "fade")
 
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text("MERCADO", fontWeight = FontWeight.Light, letterSpacing = 4.sp) },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = spaceDark.copy(alpha = 0.9f), titleContentColor = textPrimary)
-        )
-    }) { padding ->
-        Column(Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(spaceBlack, spaceDark)))
-            .padding(padding).alpha(fadeAnim)) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(spaceBlack, spaceDark)))) {
+        SpaceBackground()
 
-            // Filters
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                filtros.forEach { f ->
-                    FilterChip(selected = filtroAtivo == f,
-                        onClick = { filtroAtivo = f; viewModel.filtrarPorTipo(if (f == "Todos") null else f) },
-                        label = { Text(f, fontSize = 11.sp, fontWeight = FontWeight.Medium) },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = cosmicBlue.copy(alpha = 0.2f),
-                            selectedLabelColor = cosmicBlue,
-                            containerColor = spaceCard,
-                            labelColor = textTertiary))
-                }
-            }
+        Scaffold(topBar = {
+            TopAppBar(
+                title = { Text("MERCADO", fontWeight = FontWeight.Light, letterSpacing = 4.sp) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = spaceDark.copy(alpha = 0.9f), titleContentColor = textPrimary)
+            )
+        }, containerColor = Color.Transparent) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding).alpha(fadeAnim)) {
 
-            when {
-                isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = cosmicBlue, strokeWidth = 2.dp,
-                            modifier = Modifier.size(28.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text("Carregando...", color = textTertiary, fontSize = 12.sp)
+                // Filters
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    filtros.forEach { f ->
+                        FilterChip(selected = filtroAtivo == f,
+                            onClick = { filtroAtivo = f; viewModel.filtrarPorTipo(if (f == "Todos") null else f) },
+                            label = { Text(f, fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                            shape = RoundedCornerShape(8.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = cosmicBlue.copy(alpha = 0.2f),
+                                selectedLabelColor = cosmicBlue,
+                                containerColor = spaceCard,
+                                labelColor = textTertiary))
                     }
                 }
-                errorMessage != null && lotes.isEmpty() -> Box(Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(32.dp)) {
-                        Text("Nenhum lote disponivel", color = textPrimary,
-                            fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                        Spacer(Modifier.height(8.dp))
-                        Text(errorMessage ?: "", color = textTertiary, fontSize = 12.sp,
-                            textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(16.dp))
-                        PremiumButton(onClick = { viewModel.carregarLotes() },
-                            text = "TENTAR NOVAMENTE")
+
+                when {
+                    isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(color = cosmicBlue, strokeWidth = 2.dp,
+                                modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.height(8.dp))
+                            Text("Carregando...", color = textTertiary, fontSize = 12.sp)
+                        }
                     }
-                }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 4.dp)) {
-                    items(lotes) { lote ->
-                        LoteCard(lote = lote, onClick = { navController.navigate("detalhe/${lote.id}") })
+                    errorMessage != null && lotes.isEmpty() -> Box(Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(32.dp)) {
+                            Text("Nenhum lote disponivel", color = textPrimary,
+                                fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(8.dp))
+                            Text(errorMessage ?: "", color = textTertiary, fontSize = 12.sp,
+                                textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(16.dp))
+                            PremiumButton(onClick = { viewModel.carregarLotes() },
+                                text = "TENTAR NOVAMENTE")
+                        }
+                    }
+                    else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 4.dp)) {
+                        items(lotes) { lote ->
+                            LoteCard(lote = lote, onClick = { navController.navigate("detalhe/${lote.id}") })
+                        }
                     }
                 }
             }
