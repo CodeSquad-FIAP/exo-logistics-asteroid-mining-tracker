@@ -17,8 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import br.fiap.spacemining.data.api.AuthRepository
+import br.fiap.spacemining.ui.components.GlassCard
+import br.fiap.spacemining.ui.components.SpaceBackground
 import br.fiap.spacemining.ui.theme.*
-import androidx.compose.runtime.Composable
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,59 +35,123 @@ fun SignUpScreen(navController: NavController) {
     var confirmSenha by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(spaceBlack, spaceCard)))
-                .padding(padding),
-            contentAlignment = Alignment.Center
-        ) {
-            Card(
-                modifier = Modifier.widthIn(max = 400.dp).padding(20.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = spaceCard)
-            ) {
-                Column(modifier = Modifier.padding(24.dp).fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(spaceBlack, spaceDark)))
+    ) {
+        SpaceBackground()
 
-                    Text("CRIAR CONTA", fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                        color = cosmicCyan, letterSpacing = 4.sp)
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                GlassCard(modifier = Modifier.widthIn(max = 400.dp)) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "CRIAR CONTA",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Light,
+                        color = textPrimary,
+                        letterSpacing = 6.sp,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
                     Spacer(Modifier.height(4.dp))
-                    Text("Junte-se ao mercado espacial", fontSize = 13.sp, color = textTertiary)
+                    Text(
+                        "Junte-se ao mercado espacial",
+                        fontSize = 12.sp,
+                        color = textTertiary,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
                     Spacer(Modifier.height(24.dp))
 
-                    OutlinedTextField(value = nome, onValueChange = { nome = it },
+                    OutlinedTextField(
+                        value = nome, onValueChange = { nome = it },
                         label = { Text("Nome completo") }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = fieldColors())
-
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = cosmicBlue.copy(alpha = 0.6f),
+                            unfocusedBorderColor = glassBorder,
+                            focusedLabelColor = cosmicBlue,
+                            unfocusedLabelColor = textTertiary,
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            cursorColor = cosmicBlue,
+                            focusedContainerColor = spaceCard,
+                            unfocusedContainerColor = spaceCard.copy(alpha = 0.5f)
+                        )
+                    )
                     Spacer(Modifier.height(12.dp))
 
-                    OutlinedTextField(value = email, onValueChange = { email = it },
-                        label = { Text("Email") },
+                    OutlinedTextField(
+                        value = email, onValueChange = { email = it },
+                        label = { Text("Email") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        colors = fieldColors())
-
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = cosmicBlue.copy(alpha = 0.6f),
+                            unfocusedBorderColor = glassBorder,
+                            focusedLabelColor = cosmicBlue,
+                            unfocusedLabelColor = textTertiary,
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            cursorColor = cosmicBlue,
+                            focusedContainerColor = spaceCard,
+                            unfocusedContainerColor = spaceCard.copy(alpha = 0.5f)
+                        )
+                    )
                     Spacer(Modifier.height(12.dp))
 
-                    OutlinedTextField(value = senha, onValueChange = { senha = it },
-                        label = { Text("Senha") },
+                    OutlinedTextField(
+                        value = senha, onValueChange = { senha = it },
+                        label = { Text("Senha") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        colors = fieldColors())
-
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = cosmicBlue.copy(alpha = 0.6f),
+                            unfocusedBorderColor = glassBorder,
+                            focusedLabelColor = cosmicBlue,
+                            unfocusedLabelColor = textTertiary,
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            cursorColor = cosmicBlue,
+                            focusedContainerColor = spaceCard,
+                            unfocusedContainerColor = spaceCard.copy(alpha = 0.5f)
+                        )
+                    )
                     Spacer(Modifier.height(12.dp))
 
-                    OutlinedTextField(value = confirmSenha, onValueChange = { confirmSenha = it },
-                        label = { Text("Confirmar senha") },
+                    OutlinedTextField(
+                        value = confirmSenha, onValueChange = { confirmSenha = it },
+                        label = { Text("Confirmar senha") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        colors = fieldColors())
-
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = cosmicBlue.copy(alpha = 0.6f),
+                            unfocusedBorderColor = glassBorder,
+                            focusedLabelColor = cosmicBlue,
+                            unfocusedLabelColor = textTertiary,
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            cursorColor = cosmicBlue,
+                            focusedContainerColor = spaceCard,
+                            unfocusedContainerColor = spaceCard.copy(alpha = 0.5f)
+                        )
+                    )
                     Spacer(Modifier.height(20.dp))
 
                     Button(
@@ -94,9 +159,9 @@ fun SignUpScreen(navController: NavController) {
                             if (nome.isBlank() || email.isBlank() || senha.isBlank()) {
                                 coroutineScope.launch { snackbarHostState.showSnackbar("Preencha todos os campos") }
                             } else if (senha != confirmSenha) {
-                                coroutineScope.launch { snackbarHostState.showSnackbar("Senhas não conferem") }
+                                coroutineScope.launch { snackbarHostState.showSnackbar("Senhas nao conferem") }
                             } else if (senha.length < 6) {
-                                coroutineScope.launch { snackbarHostState.showSnackbar("Senha deve ter no mínimo 6 caracteres") }
+                                coroutineScope.launch { snackbarHostState.showSnackbar("Senha deve ter no minimo 6 caracteres") }
                             } else {
                                 isLoading = true
                                 coroutineScope.launch {
@@ -115,29 +180,32 @@ fun SignUpScreen(navController: NavController) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = cosmicViolet),
+                        enabled = !isLoading,
                         shape = RoundedCornerShape(12.dp),
-                        enabled = !isLoading
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = cosmicBlue,
+                            contentColor = Color.White
+                        )
                     ) {
-                        if (isLoading) CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
-                        else Text("CADASTRAR", fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        Text(
+                            if (isLoading) "CADASTRANDO..." else "CADASTRAR",
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 2.sp
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    TextButton(
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text("Ja tem conta? Fazer login", color = textTertiary, fontSize = 13.sp)
                     }
 
                     Spacer(Modifier.height(16.dp))
-
-                    TextButton(onClick = { navController.popBackStack() }) {
-                        Text("Já tem conta? Fazer login", color = cosmicCyan, fontSize = 13.sp)
-                    }
                 }
             }
         }
     }
 }
-
-@Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = cosmicCyan, unfocusedBorderColor = glassBorder,
-    focusedLabelColor = cosmicCyan, unfocusedLabelColor = textTertiary,
-    focusedTextColor = textPrimary, unfocusedTextColor = textPrimary,
-    cursorColor = cosmicCyan
-)
