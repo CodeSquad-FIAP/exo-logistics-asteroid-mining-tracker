@@ -28,6 +28,13 @@ class MarketplaceViewModel : ViewModel() {
         carregarLotes()
     }
 
+    /** Forca o uso de MockData (ignora API) para dispositivos reais sem servidor */
+    fun usarMockData() {
+        _lotesFiltrados.value = MockData.lotes
+        _isLoading.value = false
+        _errorMessage.value = null
+    }
+
     fun carregarLotes() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -37,7 +44,6 @@ class MarketplaceViewModel : ViewModel() {
                 _lotesFiltrados.value = lotes
             }.onFailure { error ->
                 _errorMessage.value = error.message
-                // Último recurso: MockData como fallback absoluto
                 if (_lotesFiltrados.value.isEmpty()) {
                     _lotesFiltrados.value = MockData.lotes
                 }
@@ -54,7 +60,6 @@ class MarketplaceViewModel : ViewModel() {
             result.onSuccess { lotes ->
                 _lotesFiltrados.value = lotes
             }.onFailure {
-                // Fallback local: filtra o que já temos
                 val atual = _lotesFiltrados.value
                 if (tipo != null && atual.isNotEmpty()) {
                     _lotesFiltrados.value = MockData.lotes.filter {
@@ -68,26 +73,19 @@ class MarketplaceViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Busca um lote específico pelo ID (usado pela tela de detalhe)
-     */
     fun buscarLotePorId(id: String, onResult: (Lote?) -> Unit) {
         viewModelScope.launch {
-            // Primeiro tenta no cache local
             val cached = _lotesFiltrados.value.find { it.id == id }
             if (cached != null) {
                 onResult(cached)
                 return@launch
             }
-
-            // Tenta na API
             val idNum = id.toIntOrNull()
             if (idNum != null) {
                 val result = repository.getLoteById(idNum)
                 result.onSuccess { onResult(it) }
                 result.onFailure { onResult(null) }
             } else {
-                // Fallback MockData para IDs tipo "LOT-001"
                 onResult(MockData.lotes.find { it.id == id })
             }
         }
@@ -110,7 +108,6 @@ class MarketplaceViewModel : ViewModel() {
                 _lancesAtuais.value = lances
                 _maiorLance.value = lances.firstOrNull()
             }
-            // Se falhar, maiorLance fica null (sem lances)
         }
     }
 
@@ -118,7 +115,7 @@ class MarketplaceViewModel : ViewModel() {
         viewModelScope.launch {
             val result = lanceRepo.criarLance(loteId, investidorId, valor)
             result.onSuccess {
-                carregarLances(loteId) // recarrega lances
+                carregarLances(loteId)
                 onResult(true, "Lance de R$ ${"%,.2f".format(valor)} registrado com sucesso!")
             }.onFailure { e ->
                 onResult(false, e.message ?: "Erro ao registrar lance")
@@ -130,7 +127,7 @@ class MarketplaceViewModel : ViewModel() {
         viewModelScope.launch {
             val result = lanceRepo.finalizarLeilao(loteId)
             result.onSuccess {
-                carregarLotes() // recarrega lista de lotes
+                carregarLotes()
                 onResult(true, "Leilao finalizado! Vencedor: ${it.vencedor?.nomeInvestidor ?: "desconhecido"}")
             }.onFailure { e ->
                 onResult(false, e.message ?: "Erro ao finalizar leilao")
@@ -138,11 +135,3 @@ class MarketplaceViewModel : ViewModel() {
         }
     }
 }
-
-    /** Forca o uso de MockData (ignora API) para dispositivos reais */
-    fun usarMockData() {
-        _lotesFiltrados.value = MockData.lotes
-        _isLoading.value = false
-        _errorMessage.value = null
-    }
-
