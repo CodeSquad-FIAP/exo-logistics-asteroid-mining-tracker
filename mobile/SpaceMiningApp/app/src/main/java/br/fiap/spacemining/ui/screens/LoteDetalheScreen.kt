@@ -251,6 +251,58 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                 dismissButton = { TextButton(onClick = { mostrarDialog = false }) { Text("CANCELAR", color = textTertiary) }},
                 containerColor = spaceCard, titleContentColor = textPrimary, textContentColor = textSecondary)
 
+            // ── Success Popup ──
+            if (showSuccessPopup) {
+                AlertDialog(
+                    onDismissRequest = { showSuccessPopup = false },
+                    containerColor = spaceCard,
+                    shape = RoundedCornerShape(24.dp),
+                    title = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text("✅", fontSize = 36.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text("LOTE ADQUIRIDO!",
+                                fontWeight = FontWeight.Light, color = stGreen,
+                                letterSpacing = 2.sp, fontSize = 18.sp)
+                        }
+                    },
+                    text = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            val parts = lastAcquiredInfo.split("|")
+                            if (parts.size >= 2) {
+                                Text(parts[0], fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = textPrimary)
+                                Spacer(Modifier.height(4.dp))
+                                Text(if (parts.size >= 3) parts[2] else "", color = textSecondary, fontSize = 12.sp)
+                                Spacer(Modifier.height(12.dp))
+                                HorizontalDivider(color = glassBorder, thickness = 0.5.dp)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Peso: " + parts.getOrElse(1) { "0" } + " kg", color = textPrimary, fontSize = 13.sp)
+                                Spacer(Modifier.height(4.dp))
+                                if (parts.size >= 4) {
+                                    Text("Total: \$ " + "%,.2f".format(parts[3].toDoubleOrNull() ?: 0.0) + " USD",
+                                        color = cosmicCyan, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Surface(shape = RoundedCornerShape(6.dp), color = stYellow.copy(alpha = 0.12f)) {
+                                    Text("EM TRANSITO", fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                                        color = stYellow, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showSuccessPopup = false },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = stGreen)
+                        ) {
+                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp, fontSize = 13.sp)
+                        }
+                    }
+                )
+            }
             if (mostrarLanceDialog) AlertDialog(onDismissRequest = { mostrarLanceDialog = false },
                 title = { Text("DAR LANCE", fontWeight = FontWeight.Light, color = textPrimary, letterSpacing = 2.sp) },
                 text = { Column {
@@ -277,6 +329,67 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                 },
                 dismissButton = { TextButton(onClick = { mostrarLanceDialog = false }) { Text("CANCELAR", color = textTertiary) }},
                 containerColor = spaceCard, titleContentColor = textPrimary, textContentColor = textSecondary)
-        }
+
+            
+
+            // ── Success Popup ──
+            if (showSuccessPopup) {
+                AlertDialog(
+                    onDismissRequest = { showSuccessPopup = false },
+                    containerColor = spaceCard,
+                    shape = RoundedCornerShape(20.dp),
+                    title = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Text("✅", fontSize = 40.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text("LOTE ADQUIRIDO!",
+                                fontWeight = FontWeight.Light, color = stGreen,
+                                letterSpacing = 3.sp, fontSize = 20.sp)
+                        }
+                    },
+                    text = {
+                        val parts = lastAcquiredInfo.split("|")
+                        if (parts.size == 4) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                HorizontalDivider(color = glassBorder, thickness = 0.5.dp)
+                                Spacer(Modifier.height(12.dp))
+                                Text(parts[0], fontSize = 22.sp, fontWeight = FontWeight.Medium,
+                                    color = textPrimary, letterSpacing = 1.sp)
+                                Spacer(Modifier.height(4.dp))
+                                Text(parts[2], color = textSecondary, fontSize = 13.sp)
+                                Spacer(Modifier.height(16.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("Peso:", color = textTertiary, fontSize = 13.sp)
+                                    Text("${"%,.1f".format(parts[1].toDoubleOrNull() ?: 0.0)} kg",
+                                        color = textPrimary, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("Total:", color = textTertiary, fontSize = 13.sp)
+                                    Text("\$ ${"%,.2f".format(parts[3].toDoubleOrNull() ?: 0.0)} USD",
+                                        color = cosmicCyan, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Surface(shape = RoundedCornerShape(6.dp), color = stYellow.copy(alpha = 0.12f)) {
+                                    Text("EM TRANSITO", fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                                        color = stYellow,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showSuccessPopup = false },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = stGreen)
+                        ) {
+                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp)
+                        }
+                    }
+                )
+            }
+            }
     }
 }
