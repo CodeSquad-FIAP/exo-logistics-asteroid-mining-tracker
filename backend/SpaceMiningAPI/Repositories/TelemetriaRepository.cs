@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using SpaceMiningAPI.Data;
 using SpaceMiningAPI.Models;
 
@@ -17,5 +18,15 @@ public class TelemetriaRepository : ITelemetriaRepository
         _context.Telemetrias.Add(telemetria);
         await _context.SaveChangesAsync();
         return telemetria;
+    }
+
+    public async Task<List<Telemetria>> GetUltimasByLoteIdAsync(int loteId, int quantidade = 20)
+    {
+        return await _context.Telemetrias
+            .Where(t => t.IdLote == loteId)
+            .OrderByDescending(t => t.DtLeitura)
+            .Take(quantidade)
+            .OrderBy(t => t.DtLeitura)
+            .ToListAsync();
     }
 }

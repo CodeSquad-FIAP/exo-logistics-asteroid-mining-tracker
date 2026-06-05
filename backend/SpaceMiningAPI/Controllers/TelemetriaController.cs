@@ -17,7 +17,6 @@ public class TelemetriaController : ControllerBase
 
     /// <summary>
     /// Recebe dados de telemetria de sensores IoT.
-    /// Se temperatura > 1650°C, o lote é marcado como CRITICO automaticamente.
     /// </summary>
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] SensorPayloadDto dto)
@@ -34,5 +33,15 @@ public class TelemetriaController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Retorna as ultimas N leituras de telemetria de um lote.
+    /// </summary>
+    [HttpGet("lote/{loteId}/ultimas")]
+    public async Task<ActionResult<List<TelemetriaResponseDto>>> GetUltimas(int loteId, [FromQuery] int qtd = 20)
+    {
+        var leituras = await _telemetriaService.GetUltimasLeiturasAsync(loteId, qtd);
+        return Ok(leituras);
     }
 }

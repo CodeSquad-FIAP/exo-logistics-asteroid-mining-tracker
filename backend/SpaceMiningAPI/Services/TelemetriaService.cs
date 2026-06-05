@@ -35,10 +35,24 @@ public class TelemetriaService : ITelemetriaService
 
         await _telemetriaRepo.CreateAsync(telemetria);
 
-        // Regra: temperatura > 1650°C → marcar lote como CRITICO
         if (dto.TemperaturaCelsius > 1650)
         {
             await _loteService.MarcarCritico(dto.IdLote);
         }
+    }
+
+    public async Task<List<TelemetriaResponseDto>> GetUltimasLeiturasAsync(int loteId, int quantidade = 20)
+    {
+        var leituras = await _telemetriaRepo.GetUltimasByLoteIdAsync(loteId, quantidade);
+        return leituras.Select(l => new TelemetriaResponseDto
+        {
+            Id = l.Id,
+            IdLote = l.IdLote,
+            TemperaturaCelsius = l.TemperaturaCelsius,
+            IntegridadeEstruturalPct = l.IntegridadeEstruturalPct,
+            AltitudeKm = l.AltitudeKm,
+            StatusSensor = l.StatusSensor,
+            DtLeitura = l.DtLeitura
+        }).ToList();
     }
 }

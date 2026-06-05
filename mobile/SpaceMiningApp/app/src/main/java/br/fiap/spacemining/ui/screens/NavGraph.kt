@@ -30,7 +30,21 @@ fun NavGraph(navController: NavHostController) {
             LoteDetalheScreen(
                 loteId = entry.arguments?.getString("loteId") ?: "",
                 onVoltar = { navController.popBackStack() },
-                viewModel = marketplaceViewModel
+                viewModel = marketplaceViewModel,
+                onAbrirDashboard = { loteId, loteNome ->
+                    navController.navigate("telemetria/${loteId}/${loteNome}")
+                }
+            )
+        }
+        composable(route = "telemetria/{loteId}/{loteNome}",
+            arguments = listOf(
+                navArgument("loteId") { type = NavType.StringType },
+                navArgument("loteNome") { type = NavType.StringType }
+            )) { entry ->
+            TelemetriaDashboardScreen(
+                loteId = entry.arguments?.getString("loteId") ?: "",
+                loteNome = entry.arguments?.getString("loteNome") ?: "",
+                onVoltar = { navController.popBackStack() }
             )
         }
     }

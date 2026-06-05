@@ -43,4 +43,12 @@ interface ApiService {
 
     @POST("/api/lances/finalizar/{loteId}")
     suspend fun finalizarLeilao(@Path("loteId") loteId: Int): Response<FinalizarResponse>
+
+    // ── Telemetria ──
+
+    @GET("/api/telemetria/lote/{loteId}/ultimas")
+    suspend fun getUltimasTelemetrias(
+        @Path("loteId") loteId: Int,
+        @Query("qtd") qtd: Int = 20
+    ): Response<List<TelemetriaResponse>>
 }

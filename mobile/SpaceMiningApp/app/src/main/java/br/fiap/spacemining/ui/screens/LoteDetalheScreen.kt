@@ -28,7 +28,8 @@ import br.fiap.spacemining.viewmodel.MarketplaceViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
-                      viewModel: MarketplaceViewModel) {
+                      viewModel: MarketplaceViewModel,
+                      onAbrirDashboard: (String, String) -> Unit = { _, _ -> }) {
     var lote by remember { mutableStateOf<Lote?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var mostrarDialog by remember { mutableStateOf(false) }
