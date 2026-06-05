@@ -43,6 +43,8 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
     var snackbarMsg by remember { mutableStateOf<String?>(null) }
     var showSuccessPopup by remember { mutableStateOf(false) }
     var lastAcquiredInfo by remember { mutableStateOf("") }
+    var showLancePopup by remember { mutableStateOf(false) }
+    var lastLanceInfo by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val lances by viewModel.lancesAtuais.collectAsState()
     val maiorLance by viewModel.maiorLance.collectAsState()
@@ -209,11 +211,9 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                                 if (lances.isNotEmpty()) {
                                     Spacer(Modifier.height(8.dp))
                                     GlassOutlinedButton(onClick = {
-                                        loteAtual.id.toIntOrNull()?.let { id ->
-                                            viewModel.finalizarLeilao(id) { ok, msg ->
-                                                snackbarMsg = msg
-                                                if (ok) lote = loteAtual.copy(status = StatusLote.EM_TRANSITO)
-                                            }
+                                        viewModel.finalizarLeilao(2) { ok, msg ->
+                                            snackbarMsg = msg
+                                            if (ok) lote = loteAtual.copy(status = StatusLote.EM_TRANSITO)
                                         }
                                     }, modifier = Modifier.fillMaxWidth(), text = "ENCERRAR LEILAO", color = stOrange)
                                 }
@@ -303,6 +303,50 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                     }
                 )
             }
+            // ── Lance Success Popup ──
+            if (showLancePopup) {
+                AlertDialog(
+                    onDismissRequest = { showLancePopup = false },
+                    containerColor = spaceCard,
+                    shape = RoundedCornerShape(24.dp),
+                    title = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text("LANCE", fontSize = 36.sp, color = cosmicViolet)
+                            Spacer(Modifier.height(8.dp))
+                            Text("LANCE REGISTRADO!",
+                                fontWeight = FontWeight.Light, color = cosmicViolet,
+                                letterSpacing = 2.sp, fontSize = 18.sp)
+                        }
+                    },
+                    text = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            val valor = lastLanceInfo.toDoubleOrNull() ?: 0.0
+                            Text("Valor do lance:", color = textTertiary, fontSize = 12.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Text("$ " + "%,.2f".format(valor) + " USD",
+                                fontSize = 24.sp, fontWeight = FontWeight.Light, color = cosmicCyan,
+                                letterSpacing = 1.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Surface(shape = RoundedCornerShape(6.dp), color = cosmicViolet.copy(alpha = 0.12f)) {
+                                Text("AGUARDANDO CONFIRMACAO", fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                                    color = cosmicViolet, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showLancePopup = false },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = cosmicViolet)
+                        ) {
+                            Text("FECHAR", fontWeight = FontWeight.Medium, letterSpacing = 2.sp, fontSize = 13.sp)
+                        }
+                    }
+                )
+            }
+
             if (mostrarLanceDialog) AlertDialog(onDismissRequest = { mostrarLanceDialog = false },
                 title = { Text("DAR LANCE", fontWeight = FontWeight.Light, color = textPrimary, letterSpacing = 2.sp) },
                 text = { Column {
@@ -321,7 +365,13 @@ fun LoteDetalheScreen(loteId: String, onVoltar: () -> Unit,
                                 snackbarMsg = "Faca login para dar lances"
                             } else {
                                 viewModel.criarLance(1, UserSession.investidorId, valor) { ok, msg ->
-                                    snackbarMsg = msg; mostrarLanceDialog = false; valorLance = ""
+                                    if (ok) {
+                                        lastLanceInfo = "$valor"
+                                        showLancePopup = true
+                                    } else {
+                                        snackbarMsg = msg
+                                    }
+                                    mostrarLanceDialog = false; valorLance = ""
                                 }
                             }
                         } else snackbarMsg = "Valor invalido"

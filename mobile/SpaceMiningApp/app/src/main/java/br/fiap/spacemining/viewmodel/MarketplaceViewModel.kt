@@ -64,8 +64,8 @@ class MarketplaceViewModel : ViewModel() {
                 if (tipo != null && atual.isNotEmpty()) {
                     _lotesFiltrados.value = MockData.lotes.filter {
                         it.nomeMineral.equals(tipo, ignoreCase = true) ||
-                        it.nomeMineral.contains(tipo.replace("-", "é"), ignoreCase = true) ||
-                        it.nomeMineral.contains(tipo.replace("-", "â"), ignoreCase = true)
+                        it.nomeMineral.equals(tipo.replace("Titanio", "Titânio"), ignoreCase = true) ||
+                        it.nomeMineral.equals(tipo.replace("Helio-3", "Hélio-3"), ignoreCase = true)
                     }
                 }
             }
