@@ -76,7 +76,7 @@ def modo_unico():
 
 def modo_stream(lote_id: int, api_url: str, intervalo: float = 2.0):
     """Gera leituras continuamente e envia para a API."""
-    print(f"🌍 Streaming telemetria iniciado - Lote {lote_id}")
+    print(f"[STREAM] Telemetria - Lote {lote_id}")
     print(f"   API: {api_url}")
     print(f"   Intervalo: {intervalo}s")
     print(f"   Pressione Ctrl+C para parar\n")
@@ -90,11 +90,11 @@ def modo_stream(lote_id: int, api_url: str, intervalo: float = 2.0):
             # Determina status visual
             temp = payload.temperaturaCelsius
             if temp > 1650:
-                status_icon = "🔴 CRITICO"
+                status_icon = "CRITICO"
             elif temp > 1200:
-                status_icon = "🟡 ATENCAO"
+                status_icon = "ATENCAO"
             else:
-                status_icon = "🟢 NOMINAL"
+                status_icon = "NOMINAL"
 
             # Envia para API
             ok = enviar_para_api(payload, api_url)
@@ -104,13 +104,13 @@ def modo_stream(lote_id: int, api_url: str, intervalo: float = 2.0):
                   f"Temp: {payload.temperaturaCelsius:>7.1f}°C | "
                   f"Integ: {payload.integridadeEstruturalPct:>5.1f}% | "
                   f"Alt: {payload.altitudeKm:>6.1f}km | "
-                  f"{'✅' if ok else '❌'}")
+                  f"{'OK' if ok else 'FAIL'}")
 
             t += 1
             time.sleep(intervalo)
 
     except KeyboardInterrupt:
-        print(f"\n⏹  Streaming encerrado. Total de leituras: {t}")
+        print(f"\n[STOP]  Streaming encerrado. Total de leituras: {t}")
 
 
 if __name__ == "__main__":
