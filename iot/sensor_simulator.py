@@ -75,16 +75,19 @@ def modo_unico():
 
 
 def modo_stream(lote_id: int, api_url: str, intervalo: float = 2.0):
-    """Gera leituras continuamente e envia para a API."""
-    print(f"[STREAM] Telemetria - Lote {lote_id}")
+    """Gera leituras continuamente para TODOS os lotes (1 a 4)."""
+    lotes = [1, 2, 3, 4]
+    print(f"[STREAM] Telemetria para TODOS os lotes: {lotes}")
     print(f"   API: {api_url}")
     print(f"   Intervalo: {intervalo}s")
     print(f"   Pressione Ctrl+C para parar\n")
 
     t = 0
+    ciclo = 0
     try:
         while True:
-            payload = gerar_leitura(t, lote_id)
+            for lote_atual in lotes:
+                payload = gerar_leitura(t + ciclo, lote_atual)
             timestamp = datetime.now(timezone.utc).isoformat()
 
             # Determina status visual
