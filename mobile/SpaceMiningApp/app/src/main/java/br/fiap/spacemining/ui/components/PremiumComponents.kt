@@ -82,20 +82,20 @@ fun GlassCard(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .clip(RoundedCornerShape(16.dp))
                 .background(Brush.verticalGradient(gradient))
                 .background(glassWhite)
         ) {
-            Column(modifier = Modifier.padding(20.dp), content = content)
+            Column(modifier = Modifier.fillMaxSize().padding(20.dp), content = content)
+            // Subtle border overlay
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor)
+            ) {}
         }
-        // Subtle border overlay
-        Surface(
-            modifier = Modifier.matchParentSize(),
-            shape = RoundedCornerShape(16.dp),
-            color = Color.Transparent,
-            border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor)
-        ) {}
     }
 }
 

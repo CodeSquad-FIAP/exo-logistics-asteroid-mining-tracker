@@ -102,8 +102,7 @@ fun LoginScreen(navController: NavController) {
                 Spacer(Modifier.weight(0.5f))
 
                 TextButton(onClick = { navController.navigate("signup") }) {
-                    Text("Nao tem conta? ", color = textTertiary, fontSize = 13.sp) +
-                    Text("Criar agora", color = cosmicBlue, fontSize = 13.sp)
+                    Text("Nao tem conta? Criar agora", color = textTertiary, fontSize = 13.sp)
                 }
             }
         }
