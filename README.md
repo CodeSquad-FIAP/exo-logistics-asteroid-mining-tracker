@@ -89,6 +89,8 @@
 
 ```bash
 # Opção 1 — Docker (recomendado)
+# Defina a senha local do SYS/SYSTEM: ela não é versionada, use a mesma em ORACLE_CONN_STRING.
+export ORACLE_PASSWORD="escolha-uma-senha-local"
 docker run -d --name oracle-xe -p 1521:1521 -e ORACLE_PASSWORD="$ORACLE_PASSWORD" gvenzl/oracle-xe:11g
 
 # Opção 2 — Docker Compose
