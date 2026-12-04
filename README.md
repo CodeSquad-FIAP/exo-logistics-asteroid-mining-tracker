@@ -47,7 +47,7 @@
 | Frente | Tecnologia | Status |
 |--------|-----------|--------|
 | **Banco de Dados** | Oracle 11g — SQL / PL-SQL | ✅ |
-| **Backend API** | C# 10 com ASP.NET Core 8 (.NET 8) + EF Core | ✅ |
+| **Backend API** | C# com ASP.NET Core 6 (.NET 6) + EF Core | ✅ |
 | **Mobile** | Kotlin com Jetpack Compose + Material Design 3 | ✅ |
 | **Simulação IoT** | Python 3.10+ | ✅ |
 | **Segurança** | BCrypt.Net-Next (custo 12) + Data Annotations | ✅ |
@@ -64,7 +64,7 @@
 | Módulo | Tecnologia | Versão Mínima |
 |--------|-----------|---------------|
 | Banco de Dados | Oracle 11g Client + SQL\*Plus (ou Docker) | 11g |
-| Backend API | .NET SDK | 8.0 |
+| Backend API | .NET SDK | 6.0 |
 | Mobile | Android Studio | Arctic Fox + |
 | Mobile | Kotlin | 1.9+ |
 | Mobile | Gradle | 8.0+ |
@@ -91,10 +91,16 @@
 # Opção 1 — Docker (recomendado)
 # Defina a senha local do SYS/SYSTEM: ela não é versionada, use a mesma em ORACLE_CONN_STRING.
 export ORACLE_PASSWORD="escolha-uma-senha-local"
-docker run -d --name oracle-xe -p 1521:1521 -e ORACLE_PASSWORD="$ORACLE_PASSWORD" gvenzl/oracle-xe:11g
+docker run -d --name oracle-xe -p 1521:1521 -e ORACLE_PASSWORD="$ORACLE_PASSWORD" \
+  -v oracle-xe-data:/u01/app/oracle/oradata gvenzl/oracle-xe:11
 
-# Opção 2 — Docker Compose
-docker-compose up -d oracle-db
+# Aguarde o banco ficar pronto (a inicialização do 11g leva alguns minutos):
+docker logs -f oracle-xe   # até aparecer "DATABASE IS READY TO USE"
+
+# Opção 2 — Docker Compose: NÃO existe serviço `oracle-db` no docker-compose.yml atual,
+# então `docker-compose up -d oracle-db` falha. O compose hoje só define o serviço `api`
+# (ver seção "Docker"). Para o Oracle, use a Opção 1. Pendente da equipe: adicionar um
+# serviço `oracle-db` ao compose (imagem gvenzl/oracle-xe:11) ou remover esta opção.
 
 # Conectar e executar script
 sqlplus system/"$ORACLE_PASSWORD"@localhost:1521/XE
@@ -125,12 +131,35 @@ Controllers → Services → Repositories → Data (EF Core) → Oracle 11g
 ### Execução
 
 ```bash
-cd backend
+cd backend/SpaceMiningAPI
 dotnet restore
 dotnet build
 dotnet run
-# API em: http://localhost:5002/swagger
+# API em: http://localhost:5198/swagger
 ```
+
+### Banco de dados: Oracle ou SQLite (fallback)
+
+A escolha do banco está em `backend/SpaceMiningAPI/Program.cs`, nesta ordem de prioridade:
+
+1. Variável de ambiente `ORACLE_CONN_STRING` — se definida, a API usa Oracle.
+2. `ConnectionStrings:OracleConnection` no `appsettings.json` — hoje o arquivo **não** tem
+   nenhuma `ConnectionStrings` (só `Logging` e `AllowedHosts`); para usar esta via, adicione
+   a entrada ao `appsettings.json` (ou a `appsettings.Development.json`, sem versionar senha).
+3. Se nenhuma das duas existir, a API usa **SQLite local** (`spacedb_dev.sqlite`, com seed
+   automático via `DbSeeder.Seed`) — é o modo mais rápido de testar sem Oracle.
+
+Para apontar para o Oracle local (Opção 1 da seção 1), exporte a connection string com a
+**mesma senha** de `ORACLE_PASSWORD` (nunca versione o valor):
+
+```bash
+export ORACLE_CONN_STRING="User Id=system;Password=$ORACLE_PASSWORD;Data Source=localhost:1521/XE"
+```
+
+> Formato a confirmar pela equipe na primeira execução contra o Oracle: o serviço `XE` e o
+> usuário `system` são os mesmos do comando `sqlplus` da seção 1; o provedor é
+> `Oracle.EntityFrameworkCore` 6.21.190 (ver `SpaceMiningAPI.csproj`). Com Oracle, o
+> histórico de migrations vai para a tabela `__EFMigrationsHistory` no schema `SYSTEM`.
 
 ---
 
@@ -190,7 +219,7 @@ pip install requests
 python iot/sensor_simulator.py --fast
 
 # Com conexão à API
-python iot/sensor_simulator.py --api http://localhost:5002
+python iot/sensor_simulator.py --api http://localhost:5198
 
 # Análise dos dados
 python iot/data_analysis.py
@@ -214,14 +243,19 @@ python iot/data_analysis.py
 ## 🐳 Docker
 
 ```bash
-# Subir toda a stack
+# Subir a API (o compose atual só define o serviço `api`; não há Oracle nele)
 docker-compose up -d
 
-# API em: http://localhost:5002/swagger
+# API em: http://localhost:5198/swagger
 
 # Parar
 docker-compose down
 ```
+> Atenção: o serviço `api` do `docker-compose.yml` não define `ORACLE_CONN_STRING` nem
+> `depends_on` para o Oracle — no Docker, a API sobe com o fallback SQLite (com seed). Para
+> ligar a API ao Oracle no Docker, adicione `ORACLE_CONN_STRING` ao `environment:` do
+> serviço `api` (pendente de confirmação da equipe; ver `Program.cs`).
+
 
 ---
 
@@ -238,14 +272,15 @@ exo-logistics-asteroid-mining-tracker/
 ├── database/
 │   └── database.sql
 ├── backend/
-│   ├── Controllers/     # Lote, Auth, Telemetria
-│   ├── Services/        # Regras de negócio
-│   ├── Repositories/    # Acesso a dados
-│   ├── Models/          # Entidades
-│   ├── DTOs/            # Request/Response
-│   ├── Data/            # AppDbContext
-│   ├── Middleware/      # Error handling
-│   └── Program.cs
+│   └── SpaceMiningAPI/  # projeto da API (csproj net6.0)
+│       ├── Controllers/     # Lote, Auth, Telemetria
+│       ├── Services/        # Regras de negócio
+│       ├── Repositories/    # Acesso a dados
+│       ├── Models/          # Entidades
+│       ├── DTOs/            # Request/Response
+│       ├── Data/            # AppDbContext
+│       ├── Middleware/      # Error handling
+│       └── Program.cs
 ├── mobile/
 │   └── SpaceMiningApp/
 │       └── app/src/main/java/br/fiap/spacemining/
