@@ -1,0 +1,4 @@
+# Força LF no gradlew em qualquer checkout (Windows incluído).
+# Sem isso, o autocrlf do Git converte o script para CRLF e ele quebra no bash
+# ("sed: unknown command", só roda ":help"). Verificado no teste de 04/12/2026.
+mobile/SpaceMiningApp/gradlew text eol=lf
