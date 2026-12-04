@@ -138,6 +138,14 @@ dotnet run
 # API em: http://localhost:5198/swagger
 ```
 
+> **SDK necessário: .NET 6.0.** A API tem `TargetFramework` `net6.0` e usa
+> `Oracle.EntityFrameworkCore` 6.21.190 — só o SDK .NET 6 compila e roda o projeto;
+> um ambiente com apenas o SDK .NET 10 não basta, e a API **não** foi reescrita
+> para .NET 10. **Stack completa não testada neste ambiente:** no teste de
+> 04/12/2026 a API não subiu (só havia SDK .NET 10 na máquina), então a porta
+> **5198 segue não verificada** — falta validar a API com Oracle 11g + .NET 6
+> instalados (ou, no mínimo, com o SDK .NET 6 e o fallback SQLite).
+
 ### Banco de dados: Oracle ou SQLite (fallback)
 
 A escolha do banco está em `backend/SpaceMiningAPI/Program.cs`, nesta ordem de prioridade:
@@ -195,6 +203,22 @@ Welcome → Login → Marketplace → Detalhe do Lote → Telemetria Dashboard
 ```
 
 > **Nota:** O app funciona em modo offline com dados mockados. A conexão com a API é automática quando o backend está disponível.
+
+> **gradlew (quebras de linha LF):** o script `mobile/SpaceMiningApp/gradlew`
+> precisa de LF — com CRLF ele quebra no bash (`sed: unknown command`, só roda
+> `:help`). O arquivo `.gitattributes` deste repositório força LF nesse arquivo
+> em qualquer checkout, inclusive no Windows (onde o `autocrlf` do Git causava a
+> conversão). Se o erro persistir num clone antigo, converta com
+> `dos2unix mobile/SpaceMiningApp/gradlew`, ou contorne com o wrapper direto:
+>
+> ```bash
+> cd mobile/SpaceMiningApp
+> java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:assembleDebug
+> ```
+>
+> Observação: o `gradlew` está versionado sem o bit de execução (`100644`); num
+> checkout Linux/macOS, rode `chmod +x mobile/SpaceMiningApp/gradlew` antes de
+> `./gradlew` (o bit ainda precisa ser corrigido num commit via git — ver PR).
 
 ---
 
@@ -322,6 +346,10 @@ exo-logistics-asteroid-mining-tracker/
 **Link:** [INSERIR LINK DO VÍDEO PITCH AQUI]
 
 > Vídeo de até 3 minutos demonstrando o protótipo e explicando a solução.
+
+> Pendente da equipe: substituir o placeholder pelo link real do vídeo pitch.
+> Nenhum link foi inventado — o teste de 04/12/2026 confirmou que o vídeo ainda
+> é placeholder.
 
 ---
 
